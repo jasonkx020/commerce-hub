@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#b45309" />
+  <meta name="description" content="墨见（Mojian）订单结果与许可凭证下载。" />
+  <title>订单与许可 · 墨见（Mojian）</title>
+  <link rel="icon" href="/shared/favicon.svg" />
+  <link rel="stylesheet" href="/shared/site.css" />
+</head>
+<body data-product="lumen">
+  <header id="site-header"></header>
+  <main id="main" class="wrap">
+    <section class="hero">
+      <div>
+        <p class="kicker">订单</p>
+        <h1>许可交付</h1>
+        <p class="lead">请保存本页链接。若邮件延迟，可直接在此下载 license.json。</p>
+      </div>
+    </section>
+    <div id="result" class="card"><p class="muted">正在读取订单…</p></div>
+    <section class="section">
+      <h2>后续步骤</h2>
+      <ol class="steps">
+        <li><strong>下载许可文件</strong><span>请勿修改文件名与扩展名，作为记名购买凭证妥善保管。</span></li>
+        <li><strong>继续使用软件</strong><span>本版编辑、导出与自备密钥的 AI 助手不依赖该文件即可使用。</span></li>
+        <li><strong>凭证用途</strong><span>用于证明购买与被授权人信息；后续增值能力以届时产品说明为准。</span></li>
+      </ol>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="/shared/site.js"></script>
+  <script>mountChrome("lumen"); setupSuccess("lumen");</script>
+</body>
+</html>

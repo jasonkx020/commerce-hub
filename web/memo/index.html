@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="description" content="密笺（cripta）：本机加密的任务与备忘软件。标准版可完整使用本机功能；商业许可解锁局域网发现与同步。" />
+  <title>密笺（cripta）</title>
+  <link rel="icon" href="/shared/favicon.svg" />
+  <link rel="stylesheet" href="/shared/site.css" />
+</head>
+<body data-product="memo">
+  <header id="site-header"></header>
+  <main id="main" class="wrap">
+    <section class="hero">
+      <div>
+        <p class="kicker">密笺 · cripta</p>
+        <h1>记在自己的电脑上</h1>
+        <p class="lead">任务、备忘与私密记录默认仅保存在本机。标准版提供完整的本机加密读写；商业许可可启用同一局域网内的设备发现与加密同步。</p>
+        <div class="cta">
+          <a class="btn" href="/memo/download">获取安装包</a>
+          <a class="btn secondary" href="/memo/buy">购买商业许可</a>
+        </div>
+        <p class="hint" style="margin-top:16px"><a href="#editions">查看许可差异</a></p>
+      </div>
+      <div class="hero-side">
+        <div class="stat"><b>无需注册</b><span>无云账号，同步为可选能力。</span></div>
+        <div class="stat"><b>本机加密</b><span>内容本地存储，打开时解密。</span></div>
+        <div class="stat"><b>商业许可 ¥99</b><span>永久许可，启用局域网发现与同步。</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <p class="kicker">产品能力</p>
+      <h2>本版交付范围</h2>
+      <div class="grid-3">
+        <article class="card feature"><h3>打开时解密</h3><p>内容采用 AES-256-GCM；主密码经 Argon2id 派生密钥。列表不长期保留明文正文。</p></article>
+        <article class="card feature"><h3>私密空间</h3><p>私密任务与备忘与普通列表隔离，且不参与局域网共享。</p></article>
+        <article class="card feature"><h3>密钥包换机</h3><p>请同时备份登录密码与 .memokey。二者均丢失时，数据无法恢复。</p></article>
+        <article class="card feature"><h3>局域网同步</h3><p>商业许可下，在相同集群盐配置时，可通过 UDP 发现对端并以 TCP 同步（默认端口见产品说明）。</p></article>
+        <article class="card feature"><h3>更新检查</h3><p>仅获取版本信息，不上传备忘正文、密码或密钥。</p></article>
+        <article class="card feature"><h3>个人健康记录</h3><p>经期与体检等为个人记录，推算仅供参考，不构成医疗建议。</p></article>
+      </div>
+    </section>
+
+    <section class="section" id="editions">
+      <p class="kicker">许可</p>
+      <h2>标准版与商业许可</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>项目</th><th>标准版</th><th>商业许可 · 永久</th></tr></thead>
+          <tbody>
+            <tr><td>本机加密读写、任务与备忘</td><td class="yes">包含</td><td class="yes">包含</td></tr>
+            <tr><td>私密空间</td><td class="yes">包含</td><td class="yes">包含</td></tr>
+            <tr><td>检查更新</td><td class="yes">包含</td><td class="yes">包含</td></tr>
+            <tr><td>局域网发现与同步</td><td class="no">不含</td><td class="yes">包含</td></tr>
+            <tr><td>价格</td><td>免费下载</td><td>¥99.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <p class="kicker">使用流程</p>
+      <h2>从安装到启用同步</h2>
+      <ol class="steps">
+        <li><strong>下载安装包</strong><span>核对 SHA256 后安装或运行。</span></li>
+        <li><strong>设置主密码</strong><span>立即备份密码与 .memokey。</span></li>
+        <li><strong>按需购买许可</strong><span>填写被授权人，获取 license.json。</span></li>
+        <li><strong>导入许可</strong><span>在关于或设置中导入；多台设备使用相同集群盐。</span></li>
+      </ol>
+    </section>
+
+    <section class="section" id="faq">
+      <p class="kicker">常见问题</p>
+      <h2>购买前须知</h2>
+      <div class="faq">
+        <details open>
+          <summary>不购买商业许可能否使用？</summary>
+          <p>可以。本机记录功能完整可用；未导入商业许可时，局域网同步保持关闭。</p>
+        </details>
+        <details>
+          <summary>忘记密码如何处理？</summary>
+          <p>发行方无法恢复。密码与 .memokey 均丢失时，相关数据无法打开。</p>
+        </details>
+        <details>
+          <summary>同步是否包含私密记录？</summary>
+          <p>私密条目不参与局域网共享。商业许可同步的是加密后的可共享内容，对端需持有相同集群盐。</p>
+        </details>
+        <details>
+          <summary>支持哪些操作系统？</summary>
+          <p>请以下载页当前发布的安装包为准，并按对应系统说明安装。</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="band">
+      <h2>仅单机使用时无需购买。</h2>
+      <p>需要局域网同步时，再选购永久商业许可。</p>
+      <div class="cta">
+        <a class="btn" href="/memo/download">前往下载</a>
+        <a class="btn secondary" href="/memo/buy">购买商业许可</a>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="/shared/site.js"></script>
+  <script>mountChrome("memo");</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#b45309" />
+  <meta name="description" content="下载墨见（Mojian）安装包：Windows 10/11、macOS、Linux。请核对 SHA256 后安装。" />
+  <title>下载 · 墨见（Mojian）</title>
+  <link rel="icon" href="/shared/favicon.svg" />
+  <link rel="stylesheet" href="/shared/site.css" />
+</head>
+<body data-product="lumen">
+  <header id="site-header"></header>
+  <main id="main" class="wrap">
+    <section class="hero">
+      <div>
+        <p class="kicker">下载</p>
+        <h1>按操作系统获取安装包</h1>
+        <p class="lead">请下载与您系统匹配的正式发布包，核对版本号与 SHA256 后再安装。</p>
+      </div>
+    </section>
+    <div id="latest" class="card"><p class="muted">正在读取发布信息…</p></div>
+    <section class="section">
+      <h2>系统要求</h2>
+      <div class="grid-3">
+        <article class="card"><h3>Windows</h3><p>Windows 10 / 11，需 WebView2。提供 NSIS / MSI 安装包，内嵌运行时引导。</p></article>
+        <article class="card"><h3>macOS</h3><p>提供应用程序或磁盘映像。导出 PDF 可使用本机 Chrome、Edge、Chromium 或 LibreOffice。</p></article>
+        <article class="card"><h3>Linux</h3><p>提供 deb、rpm 或 AppImage 等格式，需 WebKitGTK。配置 AI 密钥时使用系统 Secret Service。</p></article>
+      </div>
+    </section>
+    <section class="section">
+      <h2>安装说明</h2>
+      <ol class="steps">
+        <li><strong>选择系统</strong><span>仅下载与当前设备匹配的安装包。</span></li>
+        <li><strong>核对校验值</strong><span>SHA256 不一致时请勿运行。</span></li>
+        <li><strong>以普通用户运行</strong><span>请勿以管理员身份启动，以免影响文件拖放。</span></li>
+        <li><strong>文件关联</strong><span>安装版可注册 .md / .markdown / .txt；便携运行时可使用软件内「打开」命令。</span></li>
+      </ol>
+      <p class="muted">未签名安装包可能被安全软件提示。请仅信任本站提供且校验值一致的文件。</p>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="/shared/site.js"></script>
+  <script>mountChrome("lumen"); setupDownload();</script>
+</body>
+</html>

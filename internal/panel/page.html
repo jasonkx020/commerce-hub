@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1a1814" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+  <base href="{{PANEL_BASE}}" />
+  <title>商用后台</title>
+  <link rel="icon" href="/shared/favicon.svg" />
+  <link rel="stylesheet" href="/shared/site.css" />
+</head>
+<body class="desk" data-product="hub">
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="./"><span class="mark">管</span>商用后台</a>
+      <nav class="nav-links" aria-label="官网">
+        <a href="/" target="_blank" rel="noreferrer noopener">产品中心</a>
+        <a href="/memo" target="_blank" rel="noreferrer noopener">密笺</a>
+        <a href="/lumen" target="_blank" rel="noreferrer noopener">墨见</a>
+        <a href="/ime" target="_blank" rel="noreferrer noopener">输入法</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <p class="kicker">内部</p>
+        <h1>订单、授权与发布</h1>
+        <p class="lead">这个页面只给管理员。访客购买、下载和协议都在产品站上。</p>
+      </div>
+    </section>
+    <section id="login" class="card" style="max-width:420px">
+      <h2>登录</h2>
+      <label for="password">管理员口令</label>
+      <input id="password" type="password" autocomplete="current-password" />
+      <button class="btn" id="login-btn" type="button">进入后台</button>
+      <p id="login-msg" class="error"></p>
+    </section>
+    <section id="app" style="display:none">
+      <div class="cta">
+        <button class="btn secondary is-on" type="button" data-tab="orders">订单</button>
+        <button class="btn secondary" type="button" data-tab="licenses">授权</button>
+        <button class="btn secondary" type="button" data-tab="releases">发布</button>
+        <button class="btn secondary" type="button" data-tab="feedback">反馈</button>
+        <button class="btn secondary" type="button" data-tab="gift">赠送</button>
+        <button class="btn secondary" type="button" data-tab="products">产品文案</button>
+      </div>
+      <div id="tab-orders" class="card tab"><h2>订单</h2><div id="orders" class="table-wrap"></div></div>
+      <div id="tab-licenses" class="card tab" style="display:none"><h2>授权</h2><div id="licenses" class="table-wrap"></div></div>
+      <div id="tab-releases" class="card tab" style="display:none">
+        <h2>发布安装包</h2>
+        <p class="muted">Windows、macOS、Linux 分开上传。同一系统的新版本会顶替该系统的最新标记，历史记录保留。</p>
+        <form id="rel-form">
+          <label for="rel-product">产品</label>
+          <select id="rel-product"><option>memo</option><option>lumen</option><option>ime</option></select>
+          <label for="rel-os">系统</label>
+          <select id="rel-os">
+            <option value="windows">Windows</option>
+            <option value="macos">macOS</option>
+            <option value="linux">Linux</option>
+          </select>
+          <label for="rel-version">版本号</label>
+          <input id="rel-version" required placeholder="0.3.1" />
+          <label for="rel-notes">更新说明</label>
+          <textarea id="rel-notes" rows="4" placeholder="这一版修了什么，支持哪些系统"></textarea>
+          <label for="rel-file">安装包</label>
+          <input id="rel-file" type="file" />
+          <button class="btn" type="submit">发布为该系统最新版</button>
+        </form>
+        <h3>发布历史</h3>
+        <div id="rel-list" class="table-wrap"></div>
+      </div>
+      <div id="tab-feedback" class="card tab" style="display:none">
+        <h2>用户反馈</h2>
+        <div id="feedback" class="table-wrap"></div>
+      </div>
+      <div id="tab-gift" class="card tab" style="display:none">
+        <h2>赠送授权</h2>
+        <label for="gift-product">产品</label>
+        <select id="gift-product"><option>memo</option><option>lumen</option><option>ime</option></select>
+        <label for="gift-sku">套餐编号</label>
+        <input id="gift-sku" value="memo-pro-perm" />
+        <label for="gift-licensee">被授权人</label>
+        <input id="gift-licensee" placeholder="个人姓名或组织名称" />
+        <label for="gift-email">邮箱</label>
+        <input id="gift-email" type="email" placeholder="name@example.com" />
+        <button class="btn" id="gift-btn" type="button">签发并发信</button>
+        <p id="gift-msg"></p>
+      </div>
+      <div id="tab-products" class="card tab" style="display:none">
+        <h2>产品文案</h2>
+        <p class="muted">这里改的是接口里的名称和购买短句。产品页正文写在网站文件中。</p>
+        <div id="products"></div>
+      </div>
+    </section>
+  </main>
+  <script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#6d28d9" />
+  <meta name="description" content="下载 YC 输入法安装包，核对 SHA256，并确认系统是否已提供正式发布。" />
+  <title>下载 · YC 输入法</title>
+  <link rel="icon" href="/shared/favicon.svg" />
+  <link rel="stylesheet" href="/shared/site.css" />
+</head>
+<body data-product="ime">
+  <header id="site-header"></header>
+  <main id="main" class="wrap">
+    <section class="hero">
+      <div>
+        <p class="kicker">下载</p>
+        <h1>仅安装本站列出的发布包</h1>
+        <p class="lead">请按操作系统下载正式包，核对版本与 SHA256 后再安装。未提供下载项的平台表示本站暂未上架对应安装包。</p>
+      </div>
+    </section>
+    <div id="latest" class="card"><p class="muted">正在读取发布信息…</p></div>
+    <section class="section">
+      <h2>平台说明</h2>
+      <div class="grid-3">
+        <article class="card"><h3>桌面</h3><p>Windows、macOS、Linux 对接各自系统输入法框架。安装后请在系统设置中启用。</p></article>
+        <article class="card"><h3>移动设备</h3><p>Android、iOS、HarmonyOS 需对应安装包与权限。请勿安装来源不明的同名程序。</p></article>
+        <article class="card"><h3>校验</h3><p>安装前请比对 SHA256。输入法权限较高，校验不一致的文件应立即删除。</p></article>
+      </div>
+    </section>
+    <section class="section">
+      <h2>启用步骤</h2>
+      <ol class="steps">
+        <li><strong>确认系统</strong><span>安装包平台与设备一致。</span></li>
+        <li><strong>核对校验值</strong><span>通过后再安装。</span></li>
+        <li><strong>在系统中启用</strong><span>需用户手动开启；安装程序不会自动设为默认输入法。</span></li>
+        <li><strong>验证上屏</strong><span>确认候选与上屏正常后，再设为默认。</span></li>
+      </ol>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="/shared/site.js"></script>
+  <script>mountChrome("ime"); setupDownload();</script>
+</body>
+</html>

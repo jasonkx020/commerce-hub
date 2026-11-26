@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#b45309" />
+  <meta name="description" content="墨见（Mojian）隐私说明：文档本地存储；AI 密钥存于系统凭据库；更新检查不上传正文。" />
+  <title>隐私说明 · 墨见（Mojian）</title>
+  <link rel="icon" href="/shared/favicon.svg" />
+  <link rel="stylesheet" href="/shared/site.css" />
+</head>
+<body data-product="lumen">
+  <header id="site-header"></header>
+  <main id="main" class="wrap prose">
+    <p class="kicker">法律</p>
+    <h1>文档保存在您的设备上</h1>
+    <p class="lead">网站下单相关信息见<a href="/privacy">网站隐私说明</a>。本页说明墨见客户端的数据处理方式。</p>
+    <p class="muted">生效日期：2026 年 11 月 25 日</p>
+    <h2>本地文档</h2>
+    <p>打开、编辑与保存均针对您选择的本地路径。软件不要求注册账号，亦不将 Markdown 正文同步至发行方服务器。草稿与偏好设置保存在本机。</p>
+    <h2>网络访问</h2>
+    <ul>
+      <li>检查更新时仅获取版本信息、说明、下载地址与校验值。</li>
+      <li>导出 PDF 时调用本机浏览器或 LibreOffice，适用相应软件的规则。</li>
+      <li>启用 AI 助手时，请求发往您配置的模型服务商或本机 Ollama。</li>
+      <li>购买流程在网站完成，与正在编辑的文档内容无关。</li>
+    </ul>
+    <h2>凭据存储</h2>
+    <p>大模型接口密钥存放于操作系统凭据库（或 Linux Secret Service），不写入明文配置，亦不上传至墨见服务器。</p>
+    <h2>备份责任</h2>
+    <p>卸载软件不会另存您的文稿。换机时请自行复制文件夹。发行方不提供云端备份或恢复服务。</p>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="/shared/site.js"></script>
+  <script>mountChrome("lumen");</script>
+</body>
+</html>

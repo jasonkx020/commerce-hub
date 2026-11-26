@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#b45309" />
+  <meta name="description" content="墨见（Mojian）：本机所见即所得 Markdown 编辑器。支持公式、流程图、PDF/Word 导出与自备密钥的 AI 助手。" />
+  <title>墨见（Mojian）</title>
+  <link rel="icon" href="/shared/favicon.svg" />
+  <link rel="stylesheet" href="/shared/site.css" />
+</head>
+<body data-product="lumen">
+  <header id="site-header"></header>
+  <main id="main" class="wrap">
+    <section class="hero">
+      <div>
+        <p class="kicker">墨见 · Mojian</p>
+        <h1>边看边写，文件还在原处</h1>
+        <p class="lead">本机所见即所得 Markdown 编辑器。打开本地文件夹即可写作，稿件保存在您选择的目录，无需账号与云端文库。支持 Windows 10/11、macOS 与 Linux。</p>
+        <div class="cta">
+          <a class="btn" href="/lumen/download">获取安装包</a>
+          <a class="btn secondary" href="/lumen/buy">购买商业许可</a>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="stat"><b>所见即所得</b><span>编辑界面即阅读效果，亦可切换源代码模式。</span></div>
+        <div class="stat"><b>公式与流程图</b><span>支持数学 / 化学 / 物理公式与 Mermaid 编辑。</span></div>
+        <div class="stat"><b>导出与 AI</b><span>导出 PDF、Word、HTML；AI 助手使用您自备的接口密钥。</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <p class="kicker">产品能力</p>
+      <h2>本版交付范围</h2>
+      <div class="grid-3">
+        <article class="card feature"><h3>本地工作区</h3><p>文件树、大纲、查找替换与工作区搜索。多标签编辑；快捷键切换源代码模式。</p></article>
+        <article class="card feature"><h3>完整 Markdown 编辑</h3><p>标题、强调、列表、引用、表格、代码块、分隔线、目录与脚注；支持文字颜色与 HTML 片段。</p></article>
+        <article class="card feature"><h3>本地资源</h3><p>相对路径链接可打开本地文稿；图片与资源随文件夹管理，外链通过系统浏览器打开。</p></article>
+        <article class="card feature"><h3>公式与 Mermaid</h3><p>内置公式编辑；流程图可预览与可视化调整。</p></article>
+        <article class="card feature"><h3>版式与主题</h3><p>流式全宽或 A4；普通文稿、作业纸、标准试卷版式。专注模式、打字机模式与多套主题。</p></article>
+        <article class="card feature"><h3>导出与 AI 助手</h3><p>导出 PDF、Word（.docx）、HTML。AI 助手支持润色、扩写、翻译等，需自行配置大模型密钥，密钥存于系统凭据库。</p></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <p class="kicker">运行环境</p>
+      <h2>系统要求</h2>
+      <div class="grid-3">
+        <article class="card"><h3>Windows</h3><p>Windows 10 / 11，需安装 WebView2。提供 NSIS / MSI 安装包，可关联 .md、.markdown、.txt。</p></article>
+        <article class="card"><h3>macOS</h3><p>提供应用程序或磁盘映像。导出 PDF 可调用本机浏览器或 LibreOffice。</p></article>
+        <article class="card"><h3>Linux</h3><p>提供 deb、rpm 或 AppImage 等格式，需 WebKitGTK。密钥存储使用系统 Secret Service。</p></article>
+      </div>
+    </section>
+
+    <section class="section" id="editions">
+      <p class="kicker">许可</p>
+      <h2>标准功能与商业许可</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>项目</th><th>标准功能（免费下载）</th><th>商业许可 · 永久</th></tr></thead>
+          <tbody>
+            <tr><td>所见即所得编辑、本地保存、多标签、源代码模式</td><td class="yes">包含</td><td class="yes">包含</td></tr>
+            <tr><td>公式、流程图、主题与试卷版式</td><td class="yes">包含</td><td class="yes">包含</td></tr>
+            <tr><td>导出 PDF / Word / HTML；自备密钥的 AI 助手</td><td class="yes">包含</td><td class="yes">包含</td></tr>
+            <tr><td>记名许可凭证与后续增值权益资格</td><td class="no">不含</td><td class="yes">包含</td></tr>
+            <tr><td>价格</td><td>免费</td><td>¥129.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">商业许可签发记名 license.json，作为购买凭证。后续增值能力（如团队协作等）的开通条件以届时产品说明为准。</p>
+    </section>
+
+    <section class="section" id="faq">
+      <p class="kicker">常见问题</p>
+      <h2>购买前须知</h2>
+      <div class="faq">
+        <details open>
+          <summary>不购买商业许可能否使用编辑与导出？</summary>
+          <p>可以。本版编辑、保存、导出及自备密钥的 AI 助手均可直接使用。</p>
+        </details>
+        <details>
+          <summary>PDF 导出需要哪些环境？</summary>
+          <p>需本机已安装 Edge、Chrome、Chromium 或 LibreOffice。Word 导出由软件内置实现，无需安装 Microsoft Word。</p>
+        </details>
+        <details>
+          <summary>文档保存在何处？</summary>
+          <p>保存在您选择的本地文件夹。换机时请自行备份文稿；本产品不提供云端副本。</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="band">
+      <h2>请先确认系统要求与校验信息。</h2>
+      <p>请按操作系统下载对应安装包，安装前核对 SHA256。</p>
+      <div class="cta">
+        <a class="btn" href="/lumen/download">前往下载</a>
+        <a class="btn secondary" href="/lumen/buy">查看许可说明</a>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="/shared/site.js"></script>
+  <script>mountChrome("lumen");</script>
+</body>
+</html>
