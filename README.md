@@ -114,6 +114,8 @@ cp .env.example .env
 
 建议用 systemd、NSSM 或面板「守护进程」保活，工作目录设为可执行文件所在路径。
 
+**生产部署与排障**见完整运维指南：[deploy/OPS.md](deploy/OPS.md)（含 systemd 单元、备份恢复、升级与常见问题）。示例单元文件：[deploy/commerce-hub.service](deploy/commerce-hub.service)。
+
 ## 数据目录（勿对外暴露）
 
 | 路径 | 内容 |

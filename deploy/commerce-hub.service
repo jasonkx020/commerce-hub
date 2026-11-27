@@ -1,0 +1,20 @@
+[Unit]
+Description=commerce-hub
+After=network.target
+
+[Service]
+Type=simple
+User=commerce
+Group=commerce
+WorkingDirectory=/opt/commerce-hub
+ExecStart=/opt/commerce-hub/commerce-hub -env /opt/commerce-hub/.env
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65535
+
+# 可选：不用 .env 时在此写 Environment=
+# Environment=COMMERCE_ADDR=127.0.0.1:8080
+# Environment=COMMERCE_PUBLIC_BASE=https://example.com
+
+[Install]
+WantedBy=multi-user.target
