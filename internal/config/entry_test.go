@@ -8,13 +8,12 @@ import (
 )
 
 func TestResolvePanelPathFromSecret(t *testing.T) {
-	t.Setenv("COMMERCE_ADMIN_ENTRY", "a-long-entry-secret")
 	dir := t.TempDir()
-	a, err := ResolvePanelPath(dir)
+	a, err := ResolvePanelPath(dir, "a-long-entry-secret")
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := ResolvePanelPath(dir)
+	b, err := ResolvePanelPath(dir, "a-long-entry-secret")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -27,8 +26,7 @@ func TestResolvePanelPathFromSecret(t *testing.T) {
 	if stringsContainsAdmin(a) {
 		t.Fatalf("path still contains admin: %s", a)
 	}
-	t.Setenv("COMMERCE_ADMIN_ENTRY", "another-long-entry-secret")
-	c, err := ResolvePanelPath(dir)
+	c, err := ResolvePanelPath(dir, "another-long-entry-secret")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -38,16 +36,15 @@ func TestResolvePanelPathFromSecret(t *testing.T) {
 }
 
 func TestResolvePanelPathPersists(t *testing.T) {
-	t.Setenv("COMMERCE_ADMIN_ENTRY", "")
 	dir := t.TempDir()
-	a, err := ResolvePanelPath(dir)
+	a, err := ResolvePanelPath(dir, "")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "panel.secret")); err != nil {
 		t.Fatal(err)
 	}
-	b, err := ResolvePanelPath(dir)
+	b, err := ResolvePanelPath(dir, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57,18 +54,16 @@ func TestResolvePanelPathPersists(t *testing.T) {
 }
 
 func TestResolvePanelPathRejectsShortSecret(t *testing.T) {
-	t.Setenv("COMMERCE_ADMIN_ENTRY", "admin")
-	if _, err := ResolvePanelPath(t.TempDir()); err == nil {
+	if _, err := ResolvePanelPath(t.TempDir(), "admin"); err == nil {
 		t.Fatal("expected short secret to be rejected")
 	}
-	t.Setenv("COMMERCE_ADMIN_ENTRY", "请换成一段至少16位的密钥")
-	if _, err := ResolvePanelPath(t.TempDir()); err == nil {
+	if _, err := ResolvePanelPath(t.TempDir(), "请换成一段至少16位的密钥"); err == nil {
 		t.Fatal("expected sample secret to be rejected")
 	}
 }
 
 func stringsContainsAdmin(s string) bool {
-	return len(s) >= 5 && (containsFold(s, "admin"))
+	return len(s) >= 5 && containsFold(s, "admin")
 }
 
 func containsFold(s, sub string) bool {

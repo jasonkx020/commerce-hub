@@ -8,14 +8,15 @@ if ! command -v go >/dev/null 2>&1; then
   exit 1
 fi
 
-export COMMERCE_ADDR="${COMMERCE_ADDR:-:8080}"
-export COMMERCE_PUBLIC_BASE="${COMMERCE_PUBLIC_BASE:-http://127.0.0.1:8080}"
-export COMMERCE_ADMIN_PASSWORD="${COMMERCE_ADMIN_PASSWORD:-admin}"
+if [[ ! -f .env ]]; then
+  cp .env.example .env
+  echo "已从 .env.example 生成 .env，请按需修改后再启动。"
+  echo
+fi
 
 echo "commerce-hub"
-echo "  监听: ${COMMERCE_ADDR}"
-echo "  官网: ${COMMERCE_PUBLIC_BASE}/memo(密笺)  /lumen(墨见)  /ime"
+echo "  配置: .env  （系统环境变量优先，不会被 .env 覆盖）"
 echo "  后台地址在进程启动后打印，并写入 data/panel.path"
 echo
 
-exec go run ./cmd/server
+exec go run ./cmd/server -env .env

@@ -10,17 +10,18 @@ if errorlevel 1 (
   exit /b 1
 )
 
-if not defined COMMERCE_ADDR set "COMMERCE_ADDR=:8080"
-if not defined COMMERCE_PUBLIC_BASE set "COMMERCE_PUBLIC_BASE=http://127.0.0.1:8080"
-if not defined COMMERCE_ADMIN_PASSWORD set "COMMERCE_ADMIN_PASSWORD=admin"
+if not exist ".env" (
+  copy /Y ".env.example" ".env" >nul
+  echo 已从 .env.example 生成 .env，请按需修改后再启动。
+  echo.
+)
 
 echo commerce-hub
-echo   监听: %COMMERCE_ADDR%
-echo   官网: %COMMERCE_PUBLIC_BASE%/memo(密笺)  /lumen(墨见)  /ime
+echo   配置: .env  （系统环境变量优先，不会被 .env 覆盖）
 echo   后台地址在进程启动后打印，并写入 data\panel.path
 echo.
 
-go run ./cmd/server
+go run ./cmd/server -env .env
 set "ERR=%ERRORLEVEL%"
 if not "%ERR%"=="0" (
   echo.

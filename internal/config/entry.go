@@ -11,10 +11,10 @@ import (
 )
 
 // ResolvePanelPath returns the unlisted panel prefix, "/{32 hex}".
-// COMMERCE_ADMIN_ENTRY is the secret, not the public path. When it is unset,
+// adminEntry is the secret (from config/env), not the public path. When empty,
 // a random secret is stored in data/panel.secret and reused on later starts.
-func ResolvePanelPath(dataDir string) (string, error) {
-	secret := strings.TrimSpace(os.Getenv("COMMERCE_ADMIN_ENTRY"))
+func ResolvePanelPath(dataDir, adminEntry string) (string, error) {
+	secret := strings.TrimSpace(adminEntry)
 	if secret == "" {
 		var err error
 		secret, err = loadOrCreatePanelSecret(dataDir)
@@ -22,7 +22,7 @@ func ResolvePanelPath(dataDir string) (string, error) {
 			return "", err
 		}
 	} else if len(secret) < 16 || secret == "请换成一段至少16位的密钥" {
-		return "", fmt.Errorf("COMMERCE_ADMIN_ENTRY must be at least 16 characters and not the sample value")
+		return "", fmt.Errorf("admin_entry must be at least 16 characters and not the sample value")
 	}
 	sum := sha256.Sum256([]byte("commerce-entry-v1\n" + secret))
 	return "/" + hex.EncodeToString(sum[:16]), nil

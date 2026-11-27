@@ -16,9 +16,8 @@ import (
 )
 
 func TestMultiOSReleaseAndFeedback(t *testing.T) {
-	t.Setenv("COMMERCE_ADMIN_ENTRY", "release-feedback-secret")
 	dir := t.TempDir()
-	panelPath, err := config.ResolvePanelPath(dir)
+	panelPath, err := config.ResolvePanelPath(dir, "release-feedback-secret")
 	if err != nil {
 		t.Fatal(err)
 	}

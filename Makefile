@@ -33,11 +33,13 @@ else
 endif
 
 ifeq ($(OS),Windows_NT)
-  MKDIR_DIST = if not exist "$(DIST)" mkdir "$(DIST)"
-  RM_DIST    = if exist "$(DIST)" rmdir /S /Q "$(DIST)"
+  MKDIR_DIST   = if not exist "$(DIST)" mkdir "$(DIST)"
+  RM_DIST      = if exist "$(DIST)" rmdir /S /Q "$(DIST)"
+  COPY_EXAMPLE = copy /Y .env.example "$(DIST)\.env.example"
 else
-  MKDIR_DIST = mkdir -p $(DIST)
-  RM_DIST    = rm -rf $(DIST)
+  MKDIR_DIST   = mkdir -p $(DIST)
+  RM_DIST      = rm -rf $(DIST)
+  COPY_EXAMPLE = cp -f .env.example $(DIST)/.env.example
 endif
 
 .PHONY: all run test build dist dist-linux dist-windows clean help
@@ -63,10 +65,11 @@ test:
 build:
 	@$(MKDIR_DIST)
 	go build -trimpath -ldflags="-s -w" -o $(DIST)/$(BIN) $(CMD)
+	@$(COPY_EXAMPLE)
 	@echo "built $(DIST)/$(BIN) ($(GOOS)/$(GOARCH), web embedded)"
 
 dist: build
-	@echo "ready: $(DIST)/$(BIN)"
+	@echo "ready: $(DIST)/$(BIN) + $(DIST)/.env.example"
 
 dist-linux:
 	@$(MAKE) dist GOOS=linux GOARCH=amd64 BIN=$(APP)

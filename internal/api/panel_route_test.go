@@ -12,9 +12,8 @@ import (
 )
 
 func TestPanelEntryHidden(t *testing.T) {
-	t.Setenv("COMMERCE_ADMIN_ENTRY", "a-long-entry-secret")
 	dir := t.TempDir()
-	panelPath, err := config.ResolvePanelPath(dir)
+	panelPath, err := config.ResolvePanelPath(dir, "a-long-entry-secret")
 	if err != nil {
 		t.Fatal(err)
 	}
