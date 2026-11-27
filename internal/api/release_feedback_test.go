@@ -38,7 +38,7 @@ func TestMultiOSReleaseAndFeedback(t *testing.T) {
 		PublicBase: "http://127.0.0.1:8080",
 		PanelPath:  panelPath,
 	}
-	h := New(cfg, store, nil, filepath.Join("..", "..", "web")).Handler()
+	h := New(cfg, store, nil, nil).Handler()
 
 	login := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodPost, panelPath+"/api/login", strings.NewReader(`{"password":"pass-word-1234"}`))

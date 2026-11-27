@@ -36,44 +36,39 @@ go run ./cmd/server
 
 ## 打包发布
 
-本仓库没有单独安装包格式，发布物是：**可执行文件 + `web` 静态目录**，运行时再读写 `data`。
+发布物是**单一可执行文件**（`web/` 官网静态页通过 `go:embed` 打进二进制），运行时再读写 `data`。推荐用根目录 [Makefile](Makefile)（需已安装 `make`；Windows 也可用 `mingw32-make`）：
 
-### Windows 打包
+```sh
+make help          # 查看目标
+make run           # 本地 go run
+make test          # 跑测试
+make dist          # 当前平台：dist/ 下单一可执行文件
+make dist-linux    # 交叉编译 Linux amd64
+make dist-windows  # 交叉编译 Windows amd64
+make clean         # 删除 dist/
+```
 
-在项目根目录执行：
+无 `make` 时也可手动：
 
 ```bat
 mkdir dist 2>nul
 go build -o dist\commerce-hub.exe .\cmd\server
-xcopy /E /I /Y web dist\web
 ```
-
-### Linux / macOS 打包
 
 ```sh
 mkdir -p dist
 go build -o dist/commerce-hub ./cmd/server
-cp -R web dist/web
-```
-
-交叉编译示例（在 Windows 上打 Linux amd64）：
-
-```bat
-set GOOS=linux
-set GOARCH=amd64
-go build -o dist\commerce-hub .\cmd\server
 ```
 
 ### 发布目录结构
 
 ```text
 dist/
-  commerce-hub.exe   # 或 Linux/macOS 下的 commerce-hub
-  web/               # 官网静态页（须与可执行文件同级，或设 COMMERCE_WEB_DIR）
+  commerce-hub.exe   # 或 Linux/macOS 下的 commerce-hub（已内嵌 web）
   data/              # 可不预先创建；首次启动自动生成
 ```
 
-将整个 `dist` 拷到服务器后，在该目录启动进程。程序会按顺序查找 `web`：可执行文件同级、`COMMERCE_WEB_DIR`、当前工作目录下的 `web`。
+把可执行文件拷到服务器后启动即可，无需再附带 `web/` 目录。本地改页面不想每次重编时，可设 `COMMERCE_WEB_DIR` 指向磁盘上的 `web` 覆盖内嵌资源。
 
 ### 服务器启动示例
 
@@ -99,7 +94,7 @@ export COMMERCE_DATA_DIR=./data
 ./commerce-hub
 ```
 
-建议用 systemd、NSSM 或面板「守护进程」保活，工作目录设为 `dist` 所在路径。
+建议用 systemd、NSSM 或面板「守护进程」保活，工作目录设为可执行文件所在路径。
 
 ## 环境变量
 
@@ -108,7 +103,7 @@ export COMMERCE_DATA_DIR=./data
 | `COMMERCE_ADDR` | `:8080` | 监听地址 |
 | `COMMERCE_PUBLIC_BASE` | `http://127.0.0.1:8080` | 对外根 URL（下载链接、邮件内链接依赖此项，生产务必改成正式域名含 `https://`） |
 | `COMMERCE_DATA_DIR` | `./data` | 数据目录 |
-| `COMMERCE_WEB_DIR` | 自动探测 | 静态站点目录 |
+| `COMMERCE_WEB_DIR` | （空=内嵌） | 可选：用磁盘目录覆盖内嵌静态站，便于本地改页面 |
 | `COMMERCE_ADMIN_PASSWORD` | `admin` | 后台登录口令；**仅首次创建管理员时写入库**，之后改环境变量不会改已有口令 |
 | `COMMERCE_ADMIN_ENTRY` | （自动生成） | 后台入口密钥，至少 16 位；不设则写入 `data/panel.secret` 并沿用。公开路径为其 SHA-256 前 32 位十六进制 |
 | `COMMERCE_MAIL_DRIVER` | `auto` | `auto` / `smtp` / `log` |

@@ -1,16 +1,19 @@
 package main
 
 import (
+	"io/fs"
 	"log"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/memo-rs/commerce-hub/internal/api"
 	"github.com/memo-rs/commerce-hub/internal/config"
 	"github.com/memo-rs/commerce-hub/internal/db"
 	"github.com/memo-rs/commerce-hub/internal/license"
 	"github.com/memo-rs/commerce-hub/internal/mail"
+	"github.com/memo-rs/commerce-hub/web"
 )
 
 func main() {
@@ -49,33 +52,19 @@ func main() {
 	}
 	log.Printf("panel %s%s", cfg.PublicBase, panelPath)
 
-	webDir := envOr("COMMERCE_WEB_DIR", findWebDir())
-	srv := api.New(cfg, store, mailer, webDir)
-	log.Printf("commerce-hub listening on %s (web=%s)", cfg.Addr, webDir)
+	webFS, webSrc := resolveWebFS()
+	srv := api.New(cfg, store, mailer, webFS)
+	log.Printf("commerce-hub listening on %s (web=%s)", cfg.Addr, webSrc)
 	log.Fatal(http.ListenAndServe(cfg.Addr, srv.Handler()))
 }
 
-func envOr(k, def string) string {
-	if v := os.Getenv(k); v != "" {
-		return v
-	}
-	return def
-}
-
-func findWebDir() string {
-	candidates := []string{"web", filepath.Join("..", "..", "web")}
-	if exe, err := os.Executable(); err == nil {
-		candidates = append([]string{filepath.Join(filepath.Dir(exe), "web")}, candidates...)
-	}
-	wd, _ := os.Getwd()
-	for _, c := range candidates {
-		p := c
-		if !filepath.IsAbs(p) {
-			p = filepath.Join(wd, c)
+func resolveWebFS() (fs.FS, string) {
+	if dir := strings.TrimSpace(os.Getenv("COMMERCE_WEB_DIR")); dir != "" {
+		st, err := os.Stat(dir)
+		if err != nil || !st.IsDir() {
+			log.Fatalf("COMMERCE_WEB_DIR=%q: %v", dir, err)
 		}
-		if st, err := os.Stat(p); err == nil && st.IsDir() {
-			return p
-		}
+		return os.DirFS(dir), "dir:" + dir
 	}
-	return "web"
+	return web.FS, "embedded"
 }

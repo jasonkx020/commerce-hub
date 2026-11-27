@@ -31,7 +31,7 @@ func TestPanelEntryHidden(t *testing.T) {
 		PublicBase: "http://127.0.0.1:8080",
 		PanelPath:  panelPath,
 	}
-	h := New(cfg, store, nil, filepath.Join("..", "..", "web")).Handler()
+	h := New(cfg, store, nil, nil).Handler()
 
 	for _, p := range []string{"/admin", "/admin/", "/admin/api/login", "/shared/admin.html", "/shared/admin.js"} {
 		rec := httptest.NewRecorder()

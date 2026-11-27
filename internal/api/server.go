@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"html"
 	"io"
+	"io/fs"
 	"log"
 	"net/http"
 	"os"
@@ -23,6 +24,7 @@ import (
 	"github.com/memo-rs/commerce-hub/internal/mail"
 	"github.com/memo-rs/commerce-hub/internal/models"
 	"github.com/memo-rs/commerce-hub/internal/panel"
+	"github.com/memo-rs/commerce-hub/web"
 )
 
 type Server struct {
@@ -30,18 +32,21 @@ type Server struct {
 	Store  *db.Store
 	Keys   license.KeyStore
 	Mailer mail.Mailer
-	WebDir string
+	Web    fs.FS
 
 	sessions sync.Map // token -> expiry
 }
 
-func New(cfg config.Config, store *db.Store, mailer mail.Mailer, webDir string) *Server {
+func New(cfg config.Config, store *db.Store, mailer mail.Mailer, webFS fs.FS) *Server {
+	if webFS == nil {
+		webFS = web.FS
+	}
 	return &Server{
 		Cfg:    cfg,
 		Store:  store,
 		Keys:   license.KeyStore{Dir: cfg.KeysDir()},
 		Mailer: mailer,
-		WebDir: webDir,
+		Web:    webFS,
 	}
 }
 
@@ -60,7 +65,11 @@ func (s *Server) Handler() http.Handler {
 		mux.HandleFunc("/"+code+"/success", s.sitePage(code, "success.html"))
 		mux.HandleFunc("/"+code+"/terms", s.sitePage(code, "terms.html"))
 	}
-	mux.Handle("/shared/", http.StripPrefix("/shared/", http.FileServer(http.Dir(filepath.Join(s.WebDir, "shared")))))
+	shared, err := fs.Sub(s.Web, "shared")
+	if err != nil {
+		panic("web: missing shared/: " + err.Error())
+	}
+	mux.Handle("/shared/", http.StripPrefix("/shared/", http.FileServer(http.FS(shared))))
 
 	mux.HandleFunc("/api/v1/products/", s.handleProductsAPI)
 	mux.HandleFunc("/api/v1/orders", s.createOrder)
@@ -71,15 +80,11 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/pay/", s.payPage)
 	s.mountPanel(mux)
 
-	mux.HandleFunc("/privacy", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, filepath.Join(s.WebDir, "privacy.html"))
-	})
-	mux.HandleFunc("/terms", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, filepath.Join(s.WebDir, "terms.html"))
-	})
+	mux.HandleFunc("/privacy", s.serveWebFile("privacy.html"))
+	mux.HandleFunc("/terms", s.serveWebFile("terms.html"))
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/" {
-			http.ServeFile(w, r, filepath.Join(s.WebDir, "index.html"))
+			s.serveWeb(w, r, "index.html")
 			return
 		}
 		http.NotFound(w, r)
@@ -88,10 +93,18 @@ func (s *Server) Handler() http.Handler {
 }
 
 func (s *Server) sitePage(code, file string) http.HandlerFunc {
+	name := code + "/" + file
+	return s.serveWebFile(name)
+}
+
+func (s *Server) serveWebFile(name string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		path := filepath.Join(s.WebDir, code, file)
-		http.ServeFile(w, r, path)
+		s.serveWeb(w, r, name)
 	}
+}
+
+func (s *Server) serveWeb(w http.ResponseWriter, r *http.Request, name string) {
+	http.ServeFileFS(w, r, s.Web, name)
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
