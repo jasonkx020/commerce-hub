@@ -63,10 +63,10 @@ test:
 build:
 	@$(MKDIR_DIST)
 	go build -trimpath -ldflags="-s -w" -o $(DIST)/$(BIN) $(CMD)
-	@echo built $(DIST)/$(BIN) ($(GOOS)/$(GOARCH), web embedded)
+	@echo "built $(DIST)/$(BIN) ($(GOOS)/$(GOARCH), web embedded)"
 
 dist: build
-	@echo ready: $(DIST)/$(BIN)
+	@echo "ready: $(DIST)/$(BIN)"
 
 dist-linux:
 	@$(MAKE) dist GOOS=linux GOARCH=amd64 BIN=$(APP)
@@ -76,4 +76,4 @@ dist-windows:
 
 clean:
 	@$(RM_DIST)
-	@echo cleaned $(DIST)/
+	@echo "cleaned $(DIST)/"
