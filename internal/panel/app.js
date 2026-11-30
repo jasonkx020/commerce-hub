@@ -94,6 +94,8 @@ $("rel-form").onsubmit = async (e) => {
   loadReleases();
 };
 const KIND_LABEL = { bug: "Bug", idea: "意见", other: "其他" };
+const FB_ACTION_LABEL = { created: "提交", status_changed: "状态变更" };
+const FB_ACTOR_LABEL = { public: "用户", admin: "管理员" };
 async function loadFeedback() {
   const product = ($("fb-filter-product") && $("fb-filter-product").value) || "all";
   const q = product && product !== "all" ? ("?product=" + encodeURIComponent(product)) : "";
@@ -102,9 +104,12 @@ async function loadFeedback() {
     $("feedback").innerHTML = "<p class=\"muted\">还没有反馈。</p>";
     return;
   }
-  $("feedback").innerHTML = "<table><tr><th>时间</th><th>产品</th><th>类型</th><th>版本</th><th>系统</th><th>联系</th><th>内容</th><th>状态</th><th></th></tr>" +
-    list.map((f) => `<tr>
+  $("feedback").innerHTML = "<table><tr><th>时间</th><th>更新</th><th>产品</th><th>类型</th><th>版本</th><th>系统</th><th>联系</th><th>内容</th><th>状态</th><th></th></tr>" +
+    list.map((f) => {
+      const id = Number(f.id);
+      return `<tr>
       <td>${esc(f.created_at)}</td>
+      <td>${esc(f.updated_at || "—")}</td>
       <td>${esc(f.product)}</td>
       <td>${esc(KIND_LABEL[f.kind] || f.kind || "其他")}</td>
       <td>${esc(f.app_version || "—")}</td>
@@ -112,15 +117,57 @@ async function loadFeedback() {
       <td>${esc(f.contact || "—")}</td>
       <td>${esc(f.body)}</td>
       <td>${esc(f.status)}</td>
-      <td>${f.status === "new" ? `<button onclick="markFeedbackDone(${Number(f.id)})">已处理</button>` : ""}</td>
-    </tr>`).join("") + "</table>";
+      <td>
+        <button type="button" onclick="toggleFeedbackHistory(${id})">历史</button>
+        ${f.status === "new" ? `<button type="button" onclick="markFeedbackDone(${id})">已处理</button>` : ""}
+      </td>
+    </tr>
+    <tr id="fb-hist-${id}" style="display:none"><td colspan="10"><div class="muted">加载中…</div></td></tr>`;
+    }).join("") + "</table>";
 }
 if ($("fb-filter-product")) {
   $("fb-filter-product").onchange = () => loadFeedback();
 }
 window.markFeedbackDone = async (id) => {
-  await api("api/feedback/" + id + "/done", { method: "POST" });
+  const noteRaw = window.prompt("处理备注（可选，将写入审计记录）", "");
+  if (noteRaw === null) return;
+  await api("api/feedback/" + id + "/done", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ note: String(noteRaw).trim() }),
+  });
   loadFeedback();
+};
+window.toggleFeedbackHistory = async (id) => {
+  const row = $("fb-hist-" + id);
+  if (!row) return;
+  if (row.style.display !== "none") {
+    row.style.display = "none";
+    return;
+  }
+  row.style.display = "";
+  const cell = row.querySelector("td");
+  try {
+    const events = await api("api/feedback/" + id + "/history");
+    if (!events.length) {
+      cell.innerHTML = "<p class=\"muted\">暂无处理记录。</p>";
+      return;
+    }
+    cell.innerHTML = "<ol style=\"margin:8px 0;padding-left:1.2rem\">" + events.map((e) => {
+      const action = FB_ACTION_LABEL[e.action] || e.action;
+      const actor = FB_ACTOR_LABEL[e.actor] || e.actor || "—";
+      let detail = action;
+      if (e.action === "status_changed") {
+        detail += `：${esc(e.from_status || "—")} → ${esc(e.to_status || "—")}`;
+      } else if (e.to_status) {
+        detail += `（${esc(e.to_status)}）`;
+      }
+      const note = e.note ? `<br><span class="muted">备注：${esc(e.note)}</span>` : "";
+      return `<li><strong>${esc(e.created_at)}</strong> · ${esc(actor)} · ${detail}${note}</li>`;
+    }).join("") + "</ol>";
+  } catch (err) {
+    cell.innerHTML = `<p class="error">${esc(err.message || err)}</p>`;
+  }
 };
 $("gift-btn").onclick = async () => {
   try {

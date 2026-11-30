@@ -4,59 +4,28 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#6d28d9" />
-  <meta name="description" content="购买 YC 输入法商业许可。本版输入能力以安装包为准；商业许可提供记名凭证与后续增值权益资格。" />
-  <title>购买商业许可 · YC 输入法</title>
+  <meta name="description" content="YC 输入法现已全部免费，无需购买许可。" />
+  <meta http-equiv="refresh" content="0;url=/ime/download" />
+  <title>免费使用 · YC 输入法</title>
   <link rel="icon" href="/shared/favicon.svg" />
   <link rel="stylesheet" href="/shared/site.css" />
+  <link rel="canonical" href="/ime/download" />
 </head>
 <body data-product="ime">
   <header id="site-header"></header>
   <main id="main" class="wrap">
-    <section class="hero">
-      <div>
-        <p class="kicker">购买</p>
-        <h1>商业许可说明</h1>
-        <p class="lead">已发布客户端的输入能力以下载页安装包为准。商业许可签发记名 license.json，作为购买凭证，并保留后续增值能力的权益资格。</p>
+    <section class="section">
+      <p class="kicker">许可购买已取消</p>
+      <h1>YC 输入法现已全部免费</h1>
+      <p class="lead">官网不再提供许可购买。请前往下载页获取对应系统的安装包并直接使用。</p>
+      <div class="cta">
+        <a class="btn" href="/ime/download">前往下载</a>
+        <a class="btn secondary" href="/ime">返回产品页</a>
       </div>
     </section>
-    <div class="split">
-      <div>
-        <p class="callout">若下载页未提供您所需系统的安装包，购买许可不会生成该系统安装介质。</p>
-        <h2>许可包含</h2>
-        <div class="grid-2">
-          <article class="card"><h3>记名永久许可</h3><p>默认套餐一次购买。被授权人写入 license.json，并经签名保护。</p></article>
-          <article class="card"><h3>凭证再获取</h3><p>可通过邮箱与成功页再次下载同一份文件。</p></article>
-          <article class="card"><h3>已发布输入能力</h3><p>以对应平台安装包内实际功能为准，不因是否购买而增减本版菜单。</p></article>
-          <article class="card"><h3>后续增值资格</h3><p>若增值能力面向商业许可用户开放，持有效凭证的被授权人按届时说明启用。</p></article>
-        </div>
-        <div class="section">
-          <h2>本许可不包含</h2>
-          <ul>
-            <li>未在产品说明中交付的增值服务即时开通。</li>
-            <li>全部目标平台的安装介质（仅以下载页实际上架的包为准）。</li>
-            <li>第三方应用商店上架与审核服务。</li>
-          </ul>
-          <p>下单即表示同意<a href="/terms">购买与网站协议</a>及<a href="/ime/terms">输入法许可协议</a>。</p>
-        </div>
-      </div>
-      <form id="buy-form" class="card buy-card">
-        <p class="callout">当前为测试支付环境，确认后不会真实扣款，仍会签发许可文件。</p>
-        <p class="price" id="price-now">—</p>
-        <p class="price-meta" id="price-meta">正在读取套餐</p>
-        <label for="sku">套餐</label>
-        <select id="sku" required></select>
-        <label for="licensee">被授权人</label>
-        <input id="licensee" name="licensee" autocomplete="name" required maxlength="80" placeholder="个人姓名或组织名称" />
-        <p class="hint">将写入许可文件。填写错误需凭订单号申请重签。</p>
-        <label for="email">接收邮箱</label>
-        <input id="email" name="email" type="email" autocomplete="email" required placeholder="name@example.com" />
-        <button class="btn" type="submit">创建订单并前往收银台</button>
-        <p id="msg" class="hint"></p>
-      </form>
-    </div>
   </main>
   <footer id="site-footer"></footer>
   <script src="/shared/site.js"></script>
-  <script>mountChrome("ime"); setupBuy("ime");</script>
+  <script>mountChrome("ime");</script>
 </body>
 </html>

@@ -237,11 +237,46 @@ func TestMultiOSReleaseAndFeedback(t *testing.T) {
 		t.Fatalf("missing lumen row %#v", all)
 	}
 
+	histNew := httptest.NewRecorder()
+	req = httptest.NewRequest(http.MethodGet, panelPath+"/api/feedback/"+strconv.FormatInt(id, 10)+"/history", nil)
+	req.AddCookie(cookie)
+	h.ServeHTTP(histNew, req)
+	if histNew.Code != 200 {
+		t.Fatalf("history new %d %s", histNew.Code, histNew.Body.String())
+	}
+	var events []map[string]any
+	if err := json.Unmarshal(histNew.Body.Bytes(), &events); err != nil {
+		t.Fatal(err)
+	}
+	if len(events) != 1 || events[0]["action"] != "created" || events[0]["actor"] != "public" || events[0]["to_status"] != "new" {
+		t.Fatalf("created event %#v", events)
+	}
+
 	done := httptest.NewRecorder()
-	req = httptest.NewRequest(http.MethodPost, panelPath+"/api/feedback/"+strconv.FormatInt(id, 10)+"/done", nil)
+	req = httptest.NewRequest(http.MethodPost, panelPath+"/api/feedback/"+strconv.FormatInt(id, 10)+"/done", strings.NewReader(`{"note":"已复现并修复"}`))
+	req.Header.Set("Content-Type", "application/json")
 	req.AddCookie(cookie)
 	h.ServeHTTP(done, req)
 	if done.Code != 200 {
 		t.Fatalf("done %d %s", done.Code, done.Body.String())
+	}
+
+	histDone := httptest.NewRecorder()
+	req = httptest.NewRequest(http.MethodGet, panelPath+"/api/feedback/"+strconv.FormatInt(id, 10)+"/history", nil)
+	req.AddCookie(cookie)
+	h.ServeHTTP(histDone, req)
+	if histDone.Code != 200 {
+		t.Fatalf("history done %d %s", histDone.Code, histDone.Body.String())
+	}
+	events = nil
+	if err := json.Unmarshal(histDone.Body.Bytes(), &events); err != nil {
+		t.Fatal(err)
+	}
+	if len(events) != 2 {
+		t.Fatalf("want 2 events got %#v", events)
+	}
+	chg := events[1]
+	if chg["action"] != "status_changed" || chg["from_status"] != "new" || chg["to_status"] != "done" || chg["actor"] != "admin" || chg["note"] != "已复现并修复" {
+		t.Fatalf("status_changed %#v", chg)
 	}
 }

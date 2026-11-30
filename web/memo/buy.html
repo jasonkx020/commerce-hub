@@ -4,58 +4,28 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0f766e" />
-  <meta name="description" content="购买密笺（cripta）商业许可。永久许可启用局域网发现与同步；标准版本机功能免费。" />
-  <title>购买商业许可 · 密笺（cripta）</title>
+  <meta name="description" content="密笺（cripta）现已全部免费，无需购买许可。" />
+  <meta http-equiv="refresh" content="0;url=/memo/download" />
+  <title>免费使用 · 密笺（cripta）</title>
   <link rel="icon" href="/shared/favicon.svg" />
   <link rel="stylesheet" href="/shared/site.css" />
+  <link rel="canonical" href="/memo/download" />
 </head>
 <body data-product="memo">
   <header id="site-header"></header>
   <main id="main" class="wrap">
-    <section class="hero">
-      <div>
-        <p class="kicker">购买</p>
-        <h1>商业许可用于同步能力</h1>
-        <p class="lead">标准版提供完整的本机加密记录。本订单购买记名商业许可：导入后启用局域网发现与加密同步。</p>
+    <section class="section">
+      <p class="kicker">许可购买已取消</p>
+      <h1>密笺现已全部免费</h1>
+      <p class="lead">官网不再提供许可购买。本机加密与局域网同步均可直接使用，请前往下载页获取安装包。</p>
+      <div class="cta">
+        <a class="btn" href="/memo/download">前往下载</a>
+        <a class="btn secondary" href="/memo">返回产品页</a>
       </div>
     </section>
-    <div class="split">
-      <div>
-        <h2>许可包含</h2>
-        <div class="grid-2">
-          <article class="card"><h3>永久使用权</h3><p>默认套餐一次购买。若上架限期套餐，购买页将标明有效期。</p></article>
-          <article class="card"><h3>记名许可文件</h3><p>被授权人写入 license.json，并以 Ed25519 签名。客户端仅接受验签通过的文件。</p></article>
-          <article class="card"><h3>凭证再获取</h3><p>可通过邮箱与订单成功页再次下载同一份文件。</p></article>
-          <article class="card"><h3>本机功能不受限</h3><p>不购买亦可继续使用加密读写与私密空间。</p></article>
-        </div>
-        <div class="section">
-          <h2>本许可不包含</h2>
-          <ul>
-            <li>云端托管、网页版或主密码代管。</li>
-            <li>密码或 .memokey 丢失后的数据恢复。</li>
-            <li>网络与防火墙代配置。同步需按产品说明放行相关端口。</li>
-          </ul>
-          <p>下单即表示同意<a href="/terms">购买与网站协议</a>及<a href="/memo/terms">密笺许可协议</a>。</p>
-        </div>
-      </div>
-      <form id="buy-form" class="card buy-card">
-        <p class="callout">当前为测试支付环境，确认后不会真实扣款，仍会签发许可文件。</p>
-        <p class="price" id="price-now">—</p>
-        <p class="price-meta" id="price-meta">正在读取套餐</p>
-        <label for="sku">套餐</label>
-        <select id="sku" required></select>
-        <label for="licensee">被授权人</label>
-        <input id="licensee" name="licensee" autocomplete="name" required maxlength="80" placeholder="个人姓名或组织名称" />
-        <p class="hint">将写入许可文件。填写错误需凭订单号申请重签。</p>
-        <label for="email">接收邮箱</label>
-        <input id="email" name="email" type="email" autocomplete="email" required placeholder="name@example.com" />
-        <button class="btn" type="submit">创建订单并前往收银台</button>
-        <p id="msg" class="hint"></p>
-      </form>
-    </div>
   </main>
   <footer id="site-footer"></footer>
   <script src="/shared/site.js"></script>
-  <script>mountChrome("memo"); setupBuy("memo");</script>
+  <script>mountChrome("memo");</script>
 </body>
 </html>

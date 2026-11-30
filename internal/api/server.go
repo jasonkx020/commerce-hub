@@ -58,7 +58,7 @@ func (s *Server) Handler() http.Handler {
 		code := code
 		mux.HandleFunc("/"+code, s.sitePage(code, "index.html"))
 		mux.HandleFunc("/"+code+"/", s.sitePage(code, "index.html"))
-		mux.HandleFunc("/"+code+"/buy", s.sitePage(code, "buy.html"))
+		mux.HandleFunc("/"+code+"/buy", s.redirectToDownload(code))
 		mux.HandleFunc("/"+code+"/download", s.sitePage(code, "download.html"))
 		mux.HandleFunc("/"+code+"/privacy", s.sitePage(code, "privacy.html"))
 		mux.HandleFunc("/"+code+"/support", s.sitePage(code, "support.html"))
@@ -95,6 +95,13 @@ func (s *Server) Handler() http.Handler {
 func (s *Server) sitePage(code, file string) http.HandlerFunc {
 	name := code + "/" + file
 	return s.serveWebFile(name)
+}
+
+func (s *Server) redirectToDownload(code string) http.HandlerFunc {
+	target := "/" + code + "/download"
+	return func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, target, http.StatusFound)
+	}
 }
 
 func (s *Server) serveWebFile(name string) http.HandlerFunc {
@@ -991,7 +998,7 @@ func (s *Server) adminFeedbackAction(w http.ResponseWriter, r *http.Request) {
 	}
 	rest := strings.TrimPrefix(r.URL.Path, s.Cfg.PanelPath+"/api/feedback/")
 	parts := strings.Split(rest, "/")
-	if len(parts) < 2 || parts[1] != "done" || r.Method != http.MethodPost {
+	if len(parts) < 2 || parts[0] == "" {
 		http.NotFound(w, r)
 		return
 	}
@@ -1000,15 +1007,47 @@ func (s *Server) adminFeedbackAction(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 400, map[string]string{"error": "bad id"})
 		return
 	}
-	if err := s.Store.SetFeedbackStatus(id, "done"); err != nil {
-		if err == sql.ErrNoRows {
-			http.NotFound(w, r)
+	switch parts[1] {
+	case "history":
+		if r.Method != http.MethodGet {
+			http.Error(w, "method", 405)
 			return
 		}
-		writeJSON(w, 500, map[string]string{"error": err.Error()})
-		return
+		list, err := s.Store.ListFeedbackEvents(id)
+		if err != nil {
+			writeJSON(w, 500, map[string]string{"error": err.Error()})
+			return
+		}
+		if list == nil {
+			list = []models.FeedbackEvent{}
+		}
+		writeJSON(w, 200, list)
+	case "done":
+		if r.Method != http.MethodPost {
+			http.Error(w, "method", 405)
+			return
+		}
+		var req struct {
+			Note string `json:"note"`
+		}
+		_ = readJSON(r, &req)
+		req.Note = strings.TrimSpace(req.Note)
+		if len([]rune(req.Note)) > 2000 {
+			writeJSON(w, 400, map[string]string{"error": "note too long"})
+			return
+		}
+		if err := s.Store.SetFeedbackStatus(id, "done", req.Note, "admin"); err != nil {
+			if err == sql.ErrNoRows {
+				http.NotFound(w, r)
+				return
+			}
+			writeJSON(w, 500, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, 200, map[string]string{"status": "ok"})
+	default:
+		http.NotFound(w, r)
 	}
-	writeJSON(w, 200, map[string]string{"status": "ok"})
 }
 
 func (s *Server) adminGift(w http.ResponseWriter, r *http.Request) {

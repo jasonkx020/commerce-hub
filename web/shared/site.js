@@ -61,45 +61,44 @@ function renderHeader(code, key) {
         <a href="/memo">密笺</a>
         <a href="/lumen">墨见</a>
         <a href="/ime">输入法</a>
-        <a href="/terms">购买协议</a>
+        <a href="/terms">使用协议</a>
       </nav>
-      <a class="btn header-cta" href="/memo/buy">购买许可</a>
+      <a class="btn header-cta" href="/memo/download">免费下载</a>
     </div>`;
   }
   const product = PRODUCTS[code];
   const links = [
     ["首页", "/" + code, "home"],
     ["下载", "/" + code + "/download", "download"],
-    ["购买", "/" + code + "/buy", "buy"],
     ["支持", "/" + code + "/support", "support"],
   ].map(([label, href, id]) => `<a href="${href}"${id === key ? ' aria-current="page"' : ""}>${label}</a>`).join("");
   return `<div class="inner">
     <a class="brand" href="/${code}"><span class="mark">${product.mark}</span>${escapeHtml(product.name)}</a>
     <nav class="nav-links" aria-label="本产品">${links}</nav>
-    <a class="btn header-cta" href="/${code}/buy">购买许可</a>
+    <a class="btn header-cta" href="/${code}/download">免费下载</a>
   </div>`;
 }
 
 function renderFooter(code) {
   const products = `<a href="/memo">密笺（cripta）</a><a href="/lumen">墨见（Mojian）</a><a href="/ime">YC 输入法</a>`;
   const legal = code === "hub"
-    ? `<a href="/privacy">隐私说明</a><a href="/terms">购买与网站协议</a>`
-    : `<a href="/${code}/privacy">本产品隐私</a><a href="/${code}/terms">授权协议</a><a href="/terms">购买与网站协议</a><a href="/privacy">网站隐私</a>`;
+    ? `<a href="/privacy">隐私说明</a><a href="/terms">网站使用协议</a>`
+    : `<a href="/${code}/privacy">本产品隐私</a><a href="/${code}/terms">使用协议</a><a href="/terms">网站使用协议</a><a href="/privacy">网站隐私</a>`;
   const support = code === "hub"
     ? `<a href="/memo/support">密笺支持</a><a href="/lumen/support">墨见支持</a><a href="/ime/support">输入法支持</a><a href="/memo/download">下载</a>`
-    : `<a href="/${code}/support">支持与常见问题</a><a href="/${code}/download">下载与校验</a><a href="/${code}/buy">购买许可</a><a href="/">全部产品</a>`;
+    : `<a href="/${code}/support">支持与常见问题</a><a href="/${code}/download">下载与校验</a><a href="/">全部产品</a>`;
   const name = code === "hub" ? "产品中心" : PRODUCTS[code].name;
   return `<div class="inner">
     <div class="foot-grid">
       <div>
         <strong>${escapeHtml(name)}</strong>
-        <p class="muted">本机优先。先下载使用，需要商业能力时再购买记名授权。</p>
+        <p class="muted">本机优先。全部功能免费使用，直接下载安装即可。</p>
       </div>
       <div><p class="foot-label">产品</p>${products}</div>
       <div><p class="foot-label">使用</p>${support}</div>
       <div><p class="foot-label">协议</p>${legal}</div>
     </div>
-    <p class="legal-note">© 2026 产品发行方 · 授权按订单签发 · 本站未展示营业执照与备案号</p>
+    <p class="legal-note">© 2026 产品发行方 · 当前全部免费 · 本站未展示营业执照与备案号</p>
   </div>`;
 }
 

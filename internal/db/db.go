@@ -77,8 +77,20 @@ CREATE TABLE IF NOT EXISTS feedback (
   body TEXT NOT NULL,
   app_version TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'new',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS feedback_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  feedback_id INTEGER NOT NULL,
+  action TEXT NOT NULL,
+  from_status TEXT NOT NULL DEFAULT '',
+  to_status TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
+  actor TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL
 );
+CREATE INDEX IF NOT EXISTS idx_feedback_events_fid ON feedback_events(feedback_id, id);
 CREATE TABLE IF NOT EXISTS orders (
   id TEXT PRIMARY KEY,
   product_code TEXT NOT NULL,
@@ -145,6 +157,27 @@ func (s *Store) ensureFeedbackColumns() error {
 		if _, err := s.DB.Exec(`ALTER TABLE feedback ADD COLUMN app_version TEXT NOT NULL DEFAULT ''`); err != nil {
 			return err
 		}
+	}
+	if !cols["updated_at"] {
+		if _, err := s.DB.Exec(`ALTER TABLE feedback ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''`); err != nil {
+			return err
+		}
+	}
+	if _, err := s.DB.Exec(`
+CREATE TABLE IF NOT EXISTS feedback_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  feedback_id INTEGER NOT NULL,
+  action TEXT NOT NULL,
+  from_status TEXT NOT NULL DEFAULT '',
+  to_status TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
+  actor TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+)`); err != nil {
+		return err
+	}
+	if _, err := s.DB.Exec(`CREATE INDEX IF NOT EXISTS idx_feedback_events_fid ON feedback_events(feedback_id, id)`); err != nil {
+		return err
 	}
 	return nil
 }
@@ -651,14 +684,42 @@ FROM releases WHERE product_code=? ORDER BY published_at DESC, id DESC`, product
 }
 
 func (s *Store) CreateFeedback(f models.Feedback) (int64, error) {
-	res, err := s.DB.Exec(`
-INSERT INTO feedback(product,kind,os,contact,body,app_version,status,created_at)
-VALUES(?,?,?,?,?,?,?,?)`,
-		f.Product, f.Kind, f.OS, f.Contact, f.Body, f.AppVersion, f.Status, f.CreatedAt)
+	if f.Status == "" {
+		f.Status = "new"
+	}
+	if f.CreatedAt == "" {
+		f.CreatedAt = models.Now()
+	}
+	if f.UpdatedAt == "" {
+		f.UpdatedAt = f.CreatedAt
+	}
+	tx, err := s.DB.Begin()
 	if err != nil {
 		return 0, err
 	}
-	return res.LastInsertId()
+	defer func() { _ = tx.Rollback() }()
+
+	res, err := tx.Exec(`
+INSERT INTO feedback(product,kind,os,contact,body,app_version,status,created_at,updated_at)
+VALUES(?,?,?,?,?,?,?,?,?)`,
+		f.Product, f.Kind, f.OS, f.Contact, f.Body, f.AppVersion, f.Status, f.CreatedAt, f.UpdatedAt)
+	if err != nil {
+		return 0, err
+	}
+	id, err := res.LastInsertId()
+	if err != nil {
+		return 0, err
+	}
+	if _, err := tx.Exec(`
+INSERT INTO feedback_events(feedback_id,action,from_status,to_status,note,actor,created_at)
+VALUES(?,?,?,?,?,?,?)`,
+		id, "created", "", f.Status, "", "public", f.CreatedAt); err != nil {
+		return 0, err
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, err
+	}
+	return id, nil
 }
 
 func (s *Store) ListFeedback(limit int, product string) ([]models.Feedback, error) {
@@ -672,11 +733,11 @@ func (s *Store) ListFeedback(limit int, product string) ([]models.Feedback, erro
 	)
 	if product == "" || product == "all" {
 		rows, err = s.DB.Query(`
-SELECT id,product,kind,os,contact,body,app_version,status,created_at
+SELECT id,product,kind,os,contact,body,app_version,status,created_at,COALESCE(updated_at,'')
 FROM feedback ORDER BY created_at DESC, id DESC LIMIT ?`, limit)
 	} else {
 		rows, err = s.DB.Query(`
-SELECT id,product,kind,os,contact,body,app_version,status,created_at
+SELECT id,product,kind,os,contact,body,app_version,status,created_at,COALESCE(updated_at,'')
 FROM feedback WHERE product=? ORDER BY created_at DESC, id DESC LIMIT ?`, product, limit)
 	}
 	if err != nil {
@@ -687,7 +748,7 @@ FROM feedback WHERE product=? ORDER BY created_at DESC, id DESC LIMIT ?`, produc
 	for rows.Next() {
 		var f models.Feedback
 		if err := rows.Scan(
-			&f.ID, &f.Product, &f.Kind, &f.OS, &f.Contact, &f.Body, &f.AppVersion, &f.Status, &f.CreatedAt,
+			&f.ID, &f.Product, &f.Kind, &f.OS, &f.Contact, &f.Body, &f.AppVersion, &f.Status, &f.CreatedAt, &f.UpdatedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -696,8 +757,32 @@ FROM feedback WHERE product=? ORDER BY created_at DESC, id DESC LIMIT ?`, produc
 	return out, rows.Err()
 }
 
-func (s *Store) SetFeedbackStatus(id int64, status string) error {
-	res, err := s.DB.Exec(`UPDATE feedback SET status=? WHERE id=?`, status, id)
+func (s *Store) SetFeedbackStatus(id int64, status, note, actor string) error {
+	status = strings.TrimSpace(status)
+	note = strings.TrimSpace(note)
+	actor = strings.TrimSpace(actor)
+	if status == "" {
+		return fmt.Errorf("status required")
+	}
+	if actor == "" {
+		actor = "admin"
+	}
+	tx, err := s.DB.Begin()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	var from string
+	err = tx.QueryRow(`SELECT status FROM feedback WHERE id=?`, id).Scan(&from)
+	if err != nil {
+		return err
+	}
+	if from == status {
+		return nil
+	}
+	now := models.Now()
+	res, err := tx.Exec(`UPDATE feedback SET status=?, updated_at=? WHERE id=?`, status, now, id)
 	if err != nil {
 		return err
 	}
@@ -705,7 +790,34 @@ func (s *Store) SetFeedbackStatus(id int64, status string) error {
 	if n == 0 {
 		return sql.ErrNoRows
 	}
-	return nil
+	if _, err := tx.Exec(`
+INSERT INTO feedback_events(feedback_id,action,from_status,to_status,note,actor,created_at)
+VALUES(?,?,?,?,?,?,?)`,
+		id, "status_changed", from, status, note, actor, now); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func (s *Store) ListFeedbackEvents(feedbackID int64) ([]models.FeedbackEvent, error) {
+	rows, err := s.DB.Query(`
+SELECT id,feedback_id,action,from_status,to_status,note,actor,created_at
+FROM feedback_events WHERE feedback_id=? ORDER BY id ASC`, feedbackID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []models.FeedbackEvent
+	for rows.Next() {
+		var e models.FeedbackEvent
+		if err := rows.Scan(
+			&e.ID, &e.FeedbackID, &e.Action, &e.FromStatus, &e.ToStatus, &e.Note, &e.Actor, &e.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		out = append(out, e)
+	}
+	return out, rows.Err()
 }
 
 func ExpiresFromDuration(days int) string {

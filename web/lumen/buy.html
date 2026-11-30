@@ -4,59 +4,28 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#b45309" />
-  <meta name="description" content="购买墨见（Mojian）商业许可。标准编辑与导出可免费使用；商业许可提供记名凭证与后续增值权益资格。" />
-  <title>购买商业许可 · 墨见（Mojian）</title>
+  <meta name="description" content="墨见（Mojian）现已全部免费，无需购买许可。" />
+  <meta http-equiv="refresh" content="0;url=/lumen/download" />
+  <title>免费使用 · 墨见（Mojian）</title>
   <link rel="icon" href="/shared/favicon.svg" />
   <link rel="stylesheet" href="/shared/site.css" />
+  <link rel="canonical" href="/lumen/download" />
 </head>
 <body data-product="lumen">
   <header id="site-header"></header>
   <main id="main" class="wrap">
-    <section class="hero">
-      <div>
-        <p class="kicker">购买</p>
-        <h1>商业许可说明</h1>
-        <p class="lead">本版编辑、导出及自备密钥的 AI 助手可免费使用。商业许可签发记名 license.json，作为购买凭证，并保留后续增值能力的权益资格，具体开通条件以届时产品说明为准。</p>
+    <section class="section">
+      <p class="kicker">许可购买已取消</p>
+      <h1>墨见现已全部免费</h1>
+      <p class="lead">官网不再提供许可购买。编辑、导出与自备密钥的 AI 助手均可直接使用，请前往下载页获取安装包。</p>
+      <div class="cta">
+        <a class="btn" href="/lumen/download">前往下载</a>
+        <a class="btn secondary" href="/lumen">返回产品页</a>
       </div>
     </section>
-    <div class="split">
-      <div>
-        <p class="callout">若您仅需本版标准功能，无需购买商业许可。</p>
-        <h2>许可包含</h2>
-        <div class="grid-2">
-          <article class="card"><h3>永久许可凭证</h3><p>默认套餐一次购买。被授权人写入文件，并以 Ed25519 签名。</p></article>
-          <article class="card"><h3>凭证再获取</h3><p>可通过订单邮箱与成功页再次下载同一份 license.json。</p></article>
-          <article class="card"><h3>标准功能不受限</h3><p>编辑、导出与 AI（自备密钥）不依赖本许可即可使用。</p></article>
-          <article class="card"><h3>后续增值资格</h3><p>若日后增值能力面向商业许可用户开放，持有效凭证的被授权人按届时说明启用。</p></article>
-        </div>
-        <div class="section">
-          <h2>本许可不包含</h2>
-          <ul>
-            <li>云端文档托管、历史版本云备份。</li>
-            <li>团队协作、评论与权限管理（若上线，以届时说明为准）。</li>
-            <li>大模型接口费用（由您选择的服务商另行计费）。</li>
-          </ul>
-          <p>下单即表示同意<a href="/terms">购买与网站协议</a>及<a href="/lumen/terms">墨见许可协议</a>。</p>
-        </div>
-      </div>
-      <form id="buy-form" class="card buy-card">
-        <p class="callout">当前为测试支付环境，确认后不会真实扣款，仍会签发许可文件。</p>
-        <p class="price" id="price-now">—</p>
-        <p class="price-meta" id="price-meta">正在读取套餐</p>
-        <label for="sku">套餐</label>
-        <select id="sku" required></select>
-        <label for="licensee">被授权人</label>
-        <input id="licensee" name="licensee" autocomplete="name" required maxlength="80" placeholder="个人姓名或组织名称" />
-        <p class="hint">将写入许可文件。填写错误需凭订单号申请重签。</p>
-        <label for="email">接收邮箱</label>
-        <input id="email" name="email" type="email" autocomplete="email" required placeholder="name@example.com" />
-        <button class="btn" type="submit">创建订单并前往收银台</button>
-        <p id="msg" class="hint"></p>
-      </form>
-    </div>
   </main>
   <footer id="site-footer"></footer>
   <script src="/shared/site.js"></script>
-  <script>mountChrome("lumen"); setupBuy("lumen");</script>
+  <script>mountChrome("lumen");</script>
 </body>
 </html>

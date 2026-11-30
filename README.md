@@ -1,12 +1,13 @@
 # commerce-hub
 
-三产品统一商用官网与后台（Go）：密笺（cripta） / 墨见（Mojian） / YC 输入法。
+三产品统一官网与后台（Go）：密笺（cripta） / 墨见（Mojian） / YC 输入法。
 
 - 产品中心: `/`
-- 产品站: `/memo`（密笺） `/lumen`（墨见） `/ime`（含下载、购买、隐私、许可协议、支持）
+- 产品站: `/memo`（密笺） `/lumen`（墨见） `/ime`（含下载、隐私、使用协议、支持）
+- **当前全部功能免费**，官网已取消许可购买入口；`/{product}/buy` 会跳转到下载页
 - 后台地址由入口密钥派生，不使用固定路径。启动日志会打印，并写入 `data/panel.path`
-- 支付确认后自动签发 `license.json`（当前为测试支付）；无 SMTP 时邮件写入 `data/mail-out`
-- 安装包按 Windows / macOS / Linux 分别发布，历史可删；支持页可提交反馈
+- 安装包按 Windows / macOS / Linux 分别发布，历史可删；支持页可提交反馈，后台保留不可变的处理审计记录
+- 后台仍保留订单/许可/赠送能力，供日后收费策略启用；无 SMTP 时邮件写入 `data/mail-out`
 
 产品码与 URL 路径仍为 `memo` / `lumen` / `ime`，对外展示名分别为密笺（cripta）、墨见（Mojian）、YC 输入法。
 
@@ -150,15 +151,14 @@ cp .env.example .env
 3. 在「发布」中选择产品、系统（Windows / macOS / Linux）、版本与安装包；同系统新版本会顶替该系统「最新」标记，历史可删除。
 4. 官网下载页读取 `/api/v1/products/{code}/latest.json`，按系统展示下载入口。
 
-## 许可自动签发
+## 许可与收费说明
 
-购买流程：下单 → 收银台确认（当前测试接口 `POST /api/v1/payments/mock/confirm`）→ 自动签名生成 `license.json` → 成功页下载，并尝试发信。
-
-后台还可「赠送」或对订单「补签」。接入真实支付时，在支付成功回调中调用同一套履约逻辑即可。
+官网面向用户的路径以**免费下载使用**为准，不再展示购买入口。后台仍可对订单「赠送 / 补签」签发 `license.json`（测试支付接口仍保留，供日后接入收费）。盈利方式待后续规划。
 
 ## 产品对接（以密笺为例）
 
-- 购买页: `{PUBLIC_BASE}/memo/buy`
+- 产品页: `{PUBLIC_BASE}/memo`
+- 下载页: `{PUBLIC_BASE}/memo/download`
 - 最新发布: `{PUBLIC_BASE}/api/v1/products/memo/latest.json`（含 `platforms`）
 - 下载: `{PUBLIC_BASE}/api/v1/products/memo/download/latest?os=windows|macos|linux`
 - 反馈: `POST {PUBLIC_BASE}/api/v1/feedback`

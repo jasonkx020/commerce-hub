@@ -45,6 +45,19 @@ type Feedback struct {
 	AppVersion string `json:"app_version"`
 	Status     string `json:"status"`
 	CreatedAt  string `json:"created_at"`
+	UpdatedAt  string `json:"updated_at,omitempty"`
+}
+
+// FeedbackEvent is an append-only audit record for feedback processing.
+type FeedbackEvent struct {
+	ID         int64  `json:"id"`
+	FeedbackID int64  `json:"feedback_id"`
+	Action     string `json:"action"` // created | status_changed
+	FromStatus string `json:"from_status"`
+	ToStatus   string `json:"to_status"`
+	Note       string `json:"note"`
+	Actor      string `json:"actor"` // public | admin
+	CreatedAt  string `json:"created_at"`
 }
 
 type Order struct {
