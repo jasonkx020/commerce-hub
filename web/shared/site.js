@@ -307,6 +307,7 @@ async function setupFeedback() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           product,
+          kind: (document.getElementById("fb-kind") && document.getElementById("fb-kind").value) || "other",
           os: document.getElementById("fb-os").value,
           contact: document.getElementById("fb-contact").value.trim(),
           body: document.getElementById("fb-body").value.trim(),

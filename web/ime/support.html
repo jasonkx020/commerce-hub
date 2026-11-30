@@ -44,6 +44,12 @@
     <section class="section">
       <h2>提交反馈</h2>
       <form id="feedback-form" class="card" style="max-width:560px">
+        <label for="fb-kind">反馈类型</label>
+        <select id="fb-kind">
+          <option value="bug">Bug</option>
+          <option value="idea">意见建议</option>
+          <option value="other" selected>其他</option>
+        </select>
         <label for="fb-os">操作系统</label>
         <select id="fb-os">
           <option value="">未指定</option>

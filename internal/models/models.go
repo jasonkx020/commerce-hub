@@ -36,13 +36,15 @@ type Release struct {
 }
 
 type Feedback struct {
-	ID        int64  `json:"id"`
-	Product   string `json:"product"`
-	OS        string `json:"os"`
-	Contact   string `json:"contact"`
-	Body      string `json:"body"`
-	Status    string `json:"status"`
-	CreatedAt string `json:"created_at"`
+	ID         int64  `json:"id"`
+	Product    string `json:"product"`
+	Kind       string `json:"kind"`
+	OS         string `json:"os"`
+	Contact    string `json:"contact"`
+	Body       string `json:"body"`
+	AppVersion string `json:"app_version"`
+	Status     string `json:"status"`
+	CreatedAt  string `json:"created_at"`
 }
 
 type Order struct {

@@ -894,16 +894,29 @@ func (s *Server) adminReleaseAction(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func normalizeFeedbackKind(kind string) string {
+	switch strings.ToLower(strings.TrimSpace(kind)) {
+	case "bug", "idea", "other":
+		return strings.ToLower(strings.TrimSpace(kind))
+	case "":
+		return "other"
+	default:
+		return ""
+	}
+}
+
 func (s *Server) createFeedback(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "method", 405)
 		return
 	}
 	var req struct {
-		Product string `json:"product"`
-		OS      string `json:"os"`
-		Contact string `json:"contact"`
-		Body    string `json:"body"`
+		Product    string `json:"product"`
+		Kind       string `json:"kind"`
+		OS         string `json:"os"`
+		Contact    string `json:"contact"`
+		Body       string `json:"body"`
+		AppVersion string `json:"app_version"`
 	}
 	if err := readJSON(r, &req); err != nil {
 		writeJSON(w, 400, map[string]string{"error": "bad json"})
@@ -912,6 +925,12 @@ func (s *Server) createFeedback(w http.ResponseWriter, r *http.Request) {
 	req.Product = strings.ToLower(strings.TrimSpace(req.Product))
 	req.Contact = strings.TrimSpace(req.Contact)
 	req.Body = strings.TrimSpace(req.Body)
+	req.AppVersion = strings.TrimSpace(req.AppVersion)
+	kind := normalizeFeedbackKind(req.Kind)
+	if kind == "" {
+		writeJSON(w, 400, map[string]string{"error": "invalid kind"})
+		return
+	}
 	osName := normalizeOS(req.OS)
 	if req.OS != "" && osName == "" {
 		osName = ""
@@ -934,9 +953,13 @@ func (s *Server) createFeedback(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 400, map[string]string{"error": "contact too long"})
 		return
 	}
+	if len([]rune(req.AppVersion)) > 64 {
+		writeJSON(w, 400, map[string]string{"error": "app_version too long"})
+		return
+	}
 	id, err := s.Store.CreateFeedback(models.Feedback{
-		Product: req.Product, OS: osName, Contact: req.Contact, Body: req.Body,
-		Status: "new", CreatedAt: models.Now(),
+		Product: req.Product, Kind: kind, OS: osName, Contact: req.Contact, Body: req.Body,
+		AppVersion: req.AppVersion, Status: "new", CreatedAt: models.Now(),
 	})
 	if err != nil {
 		writeJSON(w, 500, map[string]string{"error": err.Error()})
@@ -953,7 +976,8 @@ func (s *Server) adminFeedback(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "method", 405)
 		return
 	}
-	list, err := s.Store.ListFeedback(200)
+	product := r.URL.Query().Get("product")
+	list, err := s.Store.ListFeedback(200, product)
 	if err != nil {
 		writeJSON(w, 500, map[string]string{"error": err.Error()})
 		return

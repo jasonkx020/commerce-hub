@@ -171,15 +171,31 @@ func TestMultiOSReleaseAndFeedback(t *testing.T) {
 	}
 
 	fb := httptest.NewRecorder()
-	req = httptest.NewRequest(http.MethodPost, "/api/v1/feedback", strings.NewReader(`{"product":"memo","os":"linux","contact":"a@b.c","body":"sync fails"}`))
+	req = httptest.NewRequest(http.MethodPost, "/api/v1/feedback", strings.NewReader(`{"product":"memo","kind":"bug","os":"linux","contact":"a@b.c","body":"sync fails","app_version":"1.2.3"}`))
 	req.Header.Set("Content-Type", "application/json")
 	h.ServeHTTP(fb, req)
 	if fb.Code != 200 {
 		t.Fatalf("feedback %d %s", fb.Code, fb.Body.String())
 	}
 
+	fbIdea := httptest.NewRecorder()
+	req = httptest.NewRequest(http.MethodPost, "/api/v1/feedback", strings.NewReader(`{"product":"lumen","os":"windows","body":"want themes"}`))
+	req.Header.Set("Content-Type", "application/json")
+	h.ServeHTTP(fbIdea, req)
+	if fbIdea.Code != 200 {
+		t.Fatalf("feedback default kind %d %s", fbIdea.Code, fbIdea.Body.String())
+	}
+
+	fbBad := httptest.NewRecorder()
+	req = httptest.NewRequest(http.MethodPost, "/api/v1/feedback", strings.NewReader(`{"product":"memo","kind":"nope","body":"x"}`))
+	req.Header.Set("Content-Type", "application/json")
+	h.ServeHTTP(fbBad, req)
+	if fbBad.Code != 400 {
+		t.Fatalf("invalid kind want 400 got %d", fbBad.Code)
+	}
+
 	inbox := httptest.NewRecorder()
-	req = httptest.NewRequest(http.MethodGet, panelPath+"/api/feedback", nil)
+	req = httptest.NewRequest(http.MethodGet, panelPath+"/api/feedback?product=memo", nil)
 	req.AddCookie(cookie)
 	h.ServeHTTP(inbox, req)
 	if inbox.Code != 200 {
@@ -189,10 +205,38 @@ func TestMultiOSReleaseAndFeedback(t *testing.T) {
 	if err := json.Unmarshal(inbox.Body.Bytes(), &feedback); err != nil {
 		t.Fatal(err)
 	}
-	if len(feedback) != 1 || feedback[0]["status"] != "new" {
+	if len(feedback) != 1 || feedback[0]["status"] != "new" || feedback[0]["kind"] != "bug" || feedback[0]["app_version"] != "1.2.3" {
 		t.Fatalf("feedback %#v", feedback)
 	}
 	id := int64(feedback[0]["id"].(float64))
+
+	inboxAll := httptest.NewRecorder()
+	req = httptest.NewRequest(http.MethodGet, panelPath+"/api/feedback", nil)
+	req.AddCookie(cookie)
+	h.ServeHTTP(inboxAll, req)
+	if inboxAll.Code != 200 {
+		t.Fatalf("inbox all %d", inboxAll.Code)
+	}
+	var all []map[string]any
+	if err := json.Unmarshal(inboxAll.Body.Bytes(), &all); err != nil {
+		t.Fatal(err)
+	}
+	if len(all) != 2 {
+		t.Fatalf("want 2 feedback got %#v", all)
+	}
+	var lumenFound bool
+	for _, row := range all {
+		if row["product"] == "lumen" {
+			lumenFound = true
+			if row["kind"] != "other" {
+				t.Fatalf("default kind %#v", row)
+			}
+		}
+	}
+	if !lumenFound {
+		t.Fatalf("missing lumen row %#v", all)
+	}
+
 	done := httptest.NewRecorder()
 	req = httptest.NewRequest(http.MethodPost, panelPath+"/api/feedback/"+strconv.FormatInt(id, 10)+"/done", nil)
 	req.AddCookie(cookie)

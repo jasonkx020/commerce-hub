@@ -93,22 +93,30 @@ $("rel-form").onsubmit = async (e) => {
   $("rel-file").value = "";
   loadReleases();
 };
+const KIND_LABEL = { bug: "Bug", idea: "意见", other: "其他" };
 async function loadFeedback() {
-  const list = await api("api/feedback");
+  const product = ($("fb-filter-product") && $("fb-filter-product").value) || "all";
+  const q = product && product !== "all" ? ("?product=" + encodeURIComponent(product)) : "";
+  const list = await api("api/feedback" + q);
   if (!list.length) {
     $("feedback").innerHTML = "<p class=\"muted\">还没有反馈。</p>";
     return;
   }
-  $("feedback").innerHTML = "<table><tr><th>时间</th><th>产品</th><th>系统</th><th>联系</th><th>内容</th><th>状态</th><th></th></tr>" +
+  $("feedback").innerHTML = "<table><tr><th>时间</th><th>产品</th><th>类型</th><th>版本</th><th>系统</th><th>联系</th><th>内容</th><th>状态</th><th></th></tr>" +
     list.map((f) => `<tr>
       <td>${esc(f.created_at)}</td>
       <td>${esc(f.product)}</td>
+      <td>${esc(KIND_LABEL[f.kind] || f.kind || "其他")}</td>
+      <td>${esc(f.app_version || "—")}</td>
       <td>${esc(OS_LABEL[f.os] || f.os || "—")}</td>
       <td>${esc(f.contact || "—")}</td>
       <td>${esc(f.body)}</td>
       <td>${esc(f.status)}</td>
       <td>${f.status === "new" ? `<button onclick="markFeedbackDone(${Number(f.id)})">已处理</button>` : ""}</td>
     </tr>`).join("") + "</table>";
+}
+if ($("fb-filter-product")) {
+  $("fb-filter-product").onchange = () => loadFeedback();
 }
 window.markFeedbackDone = async (id) => {
   await api("api/feedback/" + id + "/done", { method: "POST" });

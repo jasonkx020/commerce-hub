@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/memo-rs/commerce-hub/internal/models"
@@ -70,9 +71,11 @@ CREATE TABLE IF NOT EXISTS releases (
 CREATE TABLE IF NOT EXISTS feedback (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   product TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT '',
   os TEXT NOT NULL DEFAULT '',
   contact TEXT NOT NULL DEFAULT '',
   body TEXT NOT NULL,
+  app_version TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'new',
   created_at TEXT NOT NULL
 );
@@ -122,7 +125,28 @@ CREATE TABLE IF NOT EXISTS admins (
 	if _, err := s.DB.Exec(schema); err != nil {
 		return err
 	}
-	return s.ensureReleaseColumns()
+	if err := s.ensureReleaseColumns(); err != nil {
+		return err
+	}
+	return s.ensureFeedbackColumns()
+}
+
+func (s *Store) ensureFeedbackColumns() error {
+	cols, err := s.tableColumns("feedback")
+	if err != nil {
+		return err
+	}
+	if !cols["kind"] {
+		if _, err := s.DB.Exec(`ALTER TABLE feedback ADD COLUMN kind TEXT NOT NULL DEFAULT ''`); err != nil {
+			return err
+		}
+	}
+	if !cols["app_version"] {
+		if _, err := s.DB.Exec(`ALTER TABLE feedback ADD COLUMN app_version TEXT NOT NULL DEFAULT ''`); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (s *Store) ensureReleaseColumns() error {
@@ -628,21 +652,33 @@ FROM releases WHERE product_code=? ORDER BY published_at DESC, id DESC`, product
 
 func (s *Store) CreateFeedback(f models.Feedback) (int64, error) {
 	res, err := s.DB.Exec(`
-INSERT INTO feedback(product,os,contact,body,status,created_at)
-VALUES(?,?,?,?,?,?)`, f.Product, f.OS, f.Contact, f.Body, f.Status, f.CreatedAt)
+INSERT INTO feedback(product,kind,os,contact,body,app_version,status,created_at)
+VALUES(?,?,?,?,?,?,?,?)`,
+		f.Product, f.Kind, f.OS, f.Contact, f.Body, f.AppVersion, f.Status, f.CreatedAt)
 	if err != nil {
 		return 0, err
 	}
 	return res.LastInsertId()
 }
 
-func (s *Store) ListFeedback(limit int) ([]models.Feedback, error) {
+func (s *Store) ListFeedback(limit int, product string) ([]models.Feedback, error) {
 	if limit <= 0 {
 		limit = 200
 	}
-	rows, err := s.DB.Query(`
-SELECT id,product,os,contact,body,status,created_at
+	product = strings.ToLower(strings.TrimSpace(product))
+	var (
+		rows *sql.Rows
+		err  error
+	)
+	if product == "" || product == "all" {
+		rows, err = s.DB.Query(`
+SELECT id,product,kind,os,contact,body,app_version,status,created_at
 FROM feedback ORDER BY created_at DESC, id DESC LIMIT ?`, limit)
+	} else {
+		rows, err = s.DB.Query(`
+SELECT id,product,kind,os,contact,body,app_version,status,created_at
+FROM feedback WHERE product=? ORDER BY created_at DESC, id DESC LIMIT ?`, product, limit)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -650,7 +686,9 @@ FROM feedback ORDER BY created_at DESC, id DESC LIMIT ?`, limit)
 	var out []models.Feedback
 	for rows.Next() {
 		var f models.Feedback
-		if err := rows.Scan(&f.ID, &f.Product, &f.OS, &f.Contact, &f.Body, &f.Status, &f.CreatedAt); err != nil {
+		if err := rows.Scan(
+			&f.ID, &f.Product, &f.Kind, &f.OS, &f.Contact, &f.Body, &f.AppVersion, &f.Status, &f.CreatedAt,
+		); err != nil {
 			return nil, err
 		}
 		out = append(out, f)
