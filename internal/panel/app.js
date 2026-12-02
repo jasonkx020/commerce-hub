@@ -64,14 +64,18 @@ async function loadLicenses() {
 }
 window.revoke = async (id) => { await api("api/licenses/" + id + "/revoke", { method: "POST" }); loadLicenses(); };
 async function loadReleases() {
-  const p = $("rel-product").value;
-  const list = await api("api/releases?product=" + encodeURIComponent(p));
-  if (!list.length) {
-    $("rel-list").innerHTML = "<p class=\"muted\">还没有发布记录。</p>";
-    return;
-  }
-  $("rel-list").innerHTML = "<table><tr><th>时间</th><th>版本</th><th>系统</th><th>文件</th><th>SHA256</th><th>说明</th><th></th></tr>" +
-    list.map((r) => `<tr>
+  const box = $("rel-list");
+  if (!box) return;
+  const p = ($("rel-product") && $("rel-product").value) || "memo";
+  try {
+    const list = await api("api/releases?product=" + encodeURIComponent(p));
+    const rows = Array.isArray(list) ? list : [];
+    if (!rows.length) {
+      box.innerHTML = "<p class=\"muted\">还没有发布记录。</p>";
+      return;
+    }
+    box.innerHTML = "<table><tr><th>时间</th><th>版本</th><th>系统</th><th>文件</th><th>SHA256</th><th>说明</th><th></th></tr>" +
+      rows.map((r) => `<tr>
       <td>${esc(fmtLocalTime(r.published_at))}</td>
       <td>${esc(r.version)}</td>
       <td>${esc(OS_LABEL[r.os] || r.os || "—")}</td>
@@ -80,13 +84,18 @@ async function loadReleases() {
       <td>${esc(r.changelog || "")}</td>
       <td>${r.is_latest ? "最新 " : ""}<button type="button" onclick="deleteRelease(${Number(r.id)})">删除</button></td>
     </tr>`).join("") + "</table>";
+  } catch (err) {
+    box.innerHTML = `<p class="error">${esc(err.message || err)}</p>`;
+  }
 }
 window.deleteRelease = async (id) => {
   if (!confirm("删除该版本？若删的是最新版，会自动把同系统的上一版标为最新。")) return;
   await api("api/releases/" + id + "/delete", { method: "POST" });
   loadReleases();
 };
-$("rel-product").onchange = loadReleases;
+if ($("rel-product")) {
+  $("rel-product").addEventListener("change", () => { loadReleases(); });
+}
 $("rel-form").onsubmit = async (e) => {
   e.preventDefault();
   const fd = new FormData();
