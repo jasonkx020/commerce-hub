@@ -84,7 +84,10 @@ func TestMultiOSReleaseAndFeedback(t *testing.T) {
 	publish("windows", "1.1.0", "memo.exe", "win-newer")
 
 	latest := httptest.NewRecorder()
-	h.ServeHTTP(latest, httptest.NewRequest(http.MethodGet, "/api/v1/products/memo/latest.json", nil))
+	latestReq := httptest.NewRequest(http.MethodGet, "/api/v1/products/memo/latest.json", nil)
+	latestReq.Host = "shop.example"
+	latestReq.Header.Set("X-Forwarded-Proto", "https")
+	h.ServeHTTP(latest, latestReq)
 	if latest.Code != 200 {
 		t.Fatalf("latest %d %s", latest.Code, latest.Body.String())
 	}
@@ -95,9 +98,20 @@ func TestMultiOSReleaseAndFeedback(t *testing.T) {
 	if payload["version"] != "1.1.0" {
 		t.Fatalf("primary version %#v", payload["version"])
 	}
+	wantPrefix := "https://shop.example/api/v1/products/memo/download/latest"
+	if du, _ := payload["download_url"].(string); !strings.HasPrefix(du, wantPrefix) {
+		t.Fatalf("download_url %q want prefix %q", du, wantPrefix)
+	}
 	plats, _ := payload["platforms"].([]any)
 	if len(plats) != 3 {
 		t.Fatalf("platforms %#v", payload["platforms"])
+	}
+	for _, raw := range plats {
+		p, _ := raw.(map[string]any)
+		du, _ := p["download_url"].(string)
+		if !strings.HasPrefix(du, wantPrefix) {
+			t.Fatalf("platform download_url %q want prefix %q", du, wantPrefix)
+		}
 	}
 
 	for _, tc := range []struct {

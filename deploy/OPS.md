@@ -101,8 +101,9 @@ journalctl -u commerce-hub -f
 
 1. `proxy_pass` 到 `COMMERCE_ADDR`（如 `http://127.0.0.1:8080`）。
 2. `client_max_body_size` ≥ `256m`（后台上传安装包）。
-3. HTTPS 生效后，`.env` 中 `COMMERCE_PUBLIC_BASE` 必须是 `https://你的域名`。
-4. 改完执行 `nginx -t` 再 reload。
+3. HTTPS 生效后，`.env` 中 `COMMERCE_PUBLIC_BASE` 必须是 `https://你的域名`（邮件、`panel.path` 等仍用该值）。
+4. 官网/API 返回的 `download_url`、`pay_url` 会按请求的 `Host` / `X-Forwarded-Host` 与 `X-Forwarded-Proto` 拼装（反代需按示例转发这些头）。
+5. 改完执行 `nginx -t` 再 reload。
 
 自检：
 
@@ -172,7 +173,8 @@ data/panel.secret     # 若未使用 .env 中的 ADMIN_ENTRY
 | 现象 | 排查 |
 |------|------|
 | 页面 502 | 进程是否在听；Nginx upstream 端口是否与 `COMMERCE_ADDR` 一致 |
-| 下载/邮件链接是 localhost | `COMMERCE_PUBLIC_BASE` 未改成公网 HTTPS |
+| 下载 API 仍是 localhost | 反代未传 `Host`/`X-Forwarded-*`，或直连时请求 Host 仍是内网 |
+| 邮件/panel.path 是 localhost | `.env` 中 `COMMERCE_PUBLIC_BASE` 未改成公网 HTTPS |
 | 上传安装包 413 | Nginx `client_max_body_size` 过小 |
 | 找不到后台 | 看 `data/panel.path`；确认未把旧入口密钥改掉 |
 | 改密码无效 | 口令仅首次建库写入；见上文「改管理员口令」 |

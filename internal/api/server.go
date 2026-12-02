@@ -166,6 +166,7 @@ func (s *Server) handleProductsAPI(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, 404, map[string]string{"error": "no release"})
 			return
 		}
+		base := s.requestBase(r)
 		plat := make([]map[string]any, 0, len(usable))
 		for _, rel := range usable {
 			_, name, _ := s.releaseDownload(&rel, nil)
@@ -178,7 +179,7 @@ func (s *Server) handleProductsAPI(w http.ResponseWriter, r *http.Request) {
 				"filename":     name,
 				"notes":        rel.Changelog,
 				"sha256":       rel.SHA256,
-				"download_url": s.Cfg.PublicBase + "/api/v1/products/" + code + "/download/latest?os=" + rel.OS,
+				"download_url": base + "/api/v1/products/" + code + "/download/latest?os=" + rel.OS,
 				"published_at": rel.PublishedAt,
 			})
 		}
@@ -192,7 +193,7 @@ func (s *Server) handleProductsAPI(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, map[string]any{
 			"version":      primary.Version,
 			"os":           primary.OS,
-			"download_url": s.Cfg.PublicBase + "/api/v1/products/" + code + "/download/latest?os=" + primary.OS,
+			"download_url": base + "/api/v1/products/" + code + "/download/latest?os=" + primary.OS,
 			"notes":        primary.Changelog,
 			"sha256":       primary.SHA256,
 			"platforms":    plat,
@@ -268,7 +269,7 @@ func (s *Server) createOrder(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, 200, map[string]any{
 		"order_id": o.ID,
-		"pay_url":  s.Cfg.PublicBase + "/pay/" + o.ID,
+		"pay_url":  s.requestBase(r) + "/pay/" + o.ID,
 		"amount":   sk.PriceCents,
 		"currency": sk.Currency,
 	})
@@ -303,7 +304,7 @@ func (s *Server) handleOrdersAPI(w http.ResponseWriter, r *http.Request) {
 			"download_url": "",
 		}
 		if lic, err := s.Store.LicenseByOrder(id); err == nil {
-			out["download_url"] = s.Cfg.PublicBase + "/api/v1/licenses/download/" + lic.DownloadToken
+			out["download_url"] = s.requestBase(r) + "/api/v1/licenses/download/" + lic.DownloadToken
 			out["license_id"] = lic.ID
 		}
 		writeJSON(w, 200, out)
@@ -540,6 +541,39 @@ func normalizeOS(v string) string {
 	default:
 		return ""
 	}
+}
+
+// requestBase builds an absolute origin from the incoming request (proxy-aware).
+// Falls back to COMMERCE_PUBLIC_BASE when Host is missing.
+func (s *Server) requestBase(r *http.Request) string {
+	host := strings.TrimSpace(r.Header.Get("X-Forwarded-Host"))
+	if host == "" {
+		host = strings.TrimSpace(r.Host)
+	}
+	if i := strings.IndexByte(host, ','); i >= 0 {
+		host = strings.TrimSpace(host[:i])
+	}
+	if host == "" {
+		return s.Cfg.PublicBase
+	}
+
+	proto := strings.TrimSpace(r.Header.Get("X-Forwarded-Proto"))
+	if i := strings.IndexByte(proto, ','); i >= 0 {
+		proto = strings.TrimSpace(proto[:i])
+	}
+	proto = strings.ToLower(proto)
+	switch proto {
+	case "http", "https":
+	default:
+		if r.TLS != nil {
+			proto = "https"
+		} else if strings.HasPrefix(strings.ToLower(s.Cfg.PublicBase), "https://") {
+			proto = "https"
+		} else {
+			proto = "http"
+		}
+	}
+	return proto + "://" + host
 }
 
 func (s *Server) resolveReleasePath(p string) string {
