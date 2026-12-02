@@ -5,6 +5,14 @@ function esc(v) {
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   }[ch]));
 }
+/** Format RFC3339/ISO UTC (or parseable) timestamps in the browser's local timezone. */
+function fmtLocalTime(v) {
+  if (v == null || v === "") return "—";
+  const d = new Date(v);
+  if (Number.isNaN(d.getTime())) return String(v);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
 async function api(url, opts) {
   const r = await fetch(url, Object.assign({ credentials: "same-origin" }, opts || {}));
   const j = await r.json().catch(() => ({}));
@@ -64,7 +72,7 @@ async function loadReleases() {
   }
   $("rel-list").innerHTML = "<table><tr><th>时间</th><th>版本</th><th>系统</th><th>文件</th><th>SHA256</th><th>说明</th><th></th></tr>" +
     list.map((r) => `<tr>
-      <td>${esc(r.published_at)}</td>
+      <td>${esc(fmtLocalTime(r.published_at))}</td>
       <td>${esc(r.version)}</td>
       <td>${esc(OS_LABEL[r.os] || r.os || "—")}</td>
       <td>${esc(r.filename || "—")}</td>
@@ -97,19 +105,23 @@ const KIND_LABEL = { bug: "Bug", idea: "意见", other: "其他" };
 const FB_ACTION_LABEL = { created: "提交", status_changed: "状态变更" };
 const FB_ACTOR_LABEL = { public: "用户", admin: "管理员" };
 async function loadFeedback() {
+  const box = $("feedback");
+  if (!box) return;
   const product = ($("fb-filter-product") && $("fb-filter-product").value) || "all";
   const q = product && product !== "all" ? ("?product=" + encodeURIComponent(product)) : "";
-  const list = await api("api/feedback" + q);
-  if (!list.length) {
-    $("feedback").innerHTML = "<p class=\"muted\">还没有反馈。</p>";
-    return;
-  }
-  $("feedback").innerHTML = "<table><tr><th>时间</th><th>更新</th><th>产品</th><th>类型</th><th>版本</th><th>系统</th><th>联系</th><th>内容</th><th>状态</th><th></th></tr>" +
-    list.map((f) => {
-      const id = Number(f.id);
-      return `<tr>
-      <td>${esc(f.created_at)}</td>
-      <td>${esc(f.updated_at || "—")}</td>
+  try {
+    const list = await api("api/feedback" + q);
+    const rows = Array.isArray(list) ? list : [];
+    if (!rows.length) {
+      box.innerHTML = "<p class=\"muted\">还没有反馈。</p>";
+      return;
+    }
+    box.innerHTML = "<table><tr><th>时间</th><th>更新</th><th>产品</th><th>类型</th><th>版本</th><th>系统</th><th>联系</th><th>内容</th><th>状态</th><th></th></tr>" +
+      rows.map((f) => {
+        const id = Number(f.id);
+        return `<tr>
+      <td>${esc(fmtLocalTime(f.created_at))}</td>
+      <td>${esc(fmtLocalTime(f.updated_at))}</td>
       <td>${esc(f.product)}</td>
       <td>${esc(KIND_LABEL[f.kind] || f.kind || "其他")}</td>
       <td>${esc(f.app_version || "—")}</td>
@@ -123,10 +135,13 @@ async function loadFeedback() {
       </td>
     </tr>
     <tr id="fb-hist-${id}" style="display:none"><td colspan="10"><div class="muted">加载中…</div></td></tr>`;
-    }).join("") + "</table>";
+      }).join("") + "</table>";
+  } catch (err) {
+    box.innerHTML = `<p class="error">${esc(err.message || err)}</p>`;
+  }
 }
 if ($("fb-filter-product")) {
-  $("fb-filter-product").onchange = () => loadFeedback();
+  $("fb-filter-product").addEventListener("change", () => { loadFeedback(); });
 }
 window.markFeedbackDone = async (id) => {
   const noteRaw = window.prompt("处理备注（可选，将写入审计记录）", "");
@@ -163,7 +178,7 @@ window.toggleFeedbackHistory = async (id) => {
         detail += `（${esc(e.to_status)}）`;
       }
       const note = e.note ? `<br><span class="muted">备注：${esc(e.note)}</span>` : "";
-      return `<li><strong>${esc(e.created_at)}</strong> · ${esc(actor)} · ${detail}${note}</li>`;
+      return `<li><strong>${esc(fmtLocalTime(e.created_at))}</strong> · ${esc(actor)} · ${detail}${note}</li>`;
     }).join("") + "</ol>";
   } catch (err) {
     cell.innerHTML = `<p class="error">${esc(err.message || err)}</p>`;

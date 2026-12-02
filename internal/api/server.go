@@ -1023,6 +1023,9 @@ func (s *Server) adminFeedback(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 500, map[string]string{"error": err.Error()})
 		return
 	}
+	if list == nil {
+		list = []models.Feedback{}
+	}
 	writeJSON(w, 200, list)
 }
 
