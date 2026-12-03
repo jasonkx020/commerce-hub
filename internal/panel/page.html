@@ -44,6 +44,7 @@
         <button class="btn secondary" type="button" data-tab="licenses">授权</button>
         <button class="btn secondary" type="button" data-tab="releases">发布</button>
         <button class="btn secondary" type="button" data-tab="feedback">反馈</button>
+        <button class="btn secondary" type="button" data-tab="stats">统计</button>
         <button class="btn secondary" type="button" data-tab="gift">赠送</button>
         <button class="btn secondary" type="button" data-tab="products">产品文案</button>
       </div>
@@ -82,6 +83,21 @@
           <option value="ime">ime</option>
         </select>
         <div id="feedback" class="table-wrap"></div>
+      </div>
+      <div id="tab-stats" class="card tab" style="display:none">
+        <h2>浏览与下载统计</h2>
+        <p class="muted">记录官网页面访问与安装包下载的 IP、时间（经反代时取 X-Forwarded-For）。</p>
+        <label for="stats-filter-product">产品筛选</label>
+        <select id="stats-filter-product">
+          <option value="all">全部</option>
+          <option value="memo">memo</option>
+          <option value="lumen">lumen</option>
+          <option value="ime">ime</option>
+        </select>
+        <h3>浏览记录</h3>
+        <div id="stats-visits" class="table-wrap"></div>
+        <h3>下载记录</h3>
+        <div id="stats-downloads" class="table-wrap"></div>
       </div>
       <div id="tab-gift" class="card tab" style="display:none">
         <h2>赠送授权</h2>

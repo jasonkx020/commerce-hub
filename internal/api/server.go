@@ -11,6 +11,7 @@ import (
 	"io"
 	"io/fs"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -111,7 +112,81 @@ func (s *Server) serveWebFile(name string) http.HandlerFunc {
 }
 
 func (s *Server) serveWeb(w http.ResponseWriter, r *http.Request, name string) {
+	if r.Method == http.MethodGet {
+		s.recordVisit(r, r.URL.Path, productFromWebName(name))
+	}
 	http.ServeFileFS(w, r, s.Web, name)
+}
+
+func productFromWebName(name string) string {
+	name = strings.Trim(strings.ReplaceAll(name, "\\", "/"), "/")
+	parts := strings.Split(name, "/")
+	if len(parts) == 0 {
+		return ""
+	}
+	switch parts[0] {
+	case "memo", "lumen", "ime":
+		return parts[0]
+	default:
+		return ""
+	}
+}
+
+func clientIP(r *http.Request) string {
+	if xff := strings.TrimSpace(r.Header.Get("X-Forwarded-For")); xff != "" {
+		return strings.TrimSpace(strings.Split(xff, ",")[0])
+	}
+	if xri := strings.TrimSpace(r.Header.Get("X-Real-IP")); xri != "" {
+		return xri
+	}
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return strings.TrimSpace(r.RemoteAddr)
+	}
+	return host
+}
+
+func truncateRunes(s string, max int) string {
+	if max <= 0 {
+		return ""
+	}
+	rs := []rune(s)
+	if len(rs) <= max {
+		return s
+	}
+	return string(rs[:max])
+}
+
+func (s *Server) recordVisit(r *http.Request, path, product string) {
+	if s.Store == nil {
+		return
+	}
+	path = strings.TrimSpace(path)
+	if path == "" {
+		path = "/"
+	}
+	_, _ = s.Store.CreateSiteVisit(models.SiteVisit{
+		Path:      path,
+		Product:   product,
+		IP:        clientIP(r),
+		UserAgent: truncateRunes(r.UserAgent(), 512),
+		CreatedAt: models.Now(),
+	})
+}
+
+func (s *Server) recordDownload(r *http.Request, product string, rel *models.Release, filename string) {
+	if s.Store == nil || rel == nil {
+		return
+	}
+	_, _ = s.Store.CreateDownloadEvent(models.DownloadEvent{
+		Product:   product,
+		OS:        rel.OS,
+		Version:   rel.Version,
+		Filename:  filename,
+		IP:        clientIP(r),
+		UserAgent: truncateRunes(r.UserAgent(), 512),
+		CreatedAt: models.Now(),
+	})
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
@@ -212,6 +287,9 @@ func (s *Server) handleProductsAPI(w http.ResponseWriter, r *http.Request) {
 			if !ok {
 				http.Error(w, "no file", 404)
 				return
+			}
+			if r.Method == http.MethodGet {
+				s.recordDownload(r, code, rel, name)
 			}
 			w.Header().Set("Content-Disposition", `attachment; filename="`+name+`"`)
 			w.Header().Set("Cache-Control", "no-store")
@@ -525,6 +603,10 @@ func (s *Server) panelDispatch(w http.ResponseWriter, r *http.Request) {
 		s.adminFeedback(w, r)
 	case strings.HasPrefix(rel, "api/feedback/"):
 		s.adminFeedbackAction(w, r)
+	case rel == "api/stats/visits":
+		s.adminStatsVisits(w, r)
+	case rel == "api/stats/downloads":
+		s.adminStatsDownloads(w, r)
 	default:
 		http.NotFound(w, r)
 	}
@@ -1088,6 +1170,44 @@ func (s *Server) adminFeedbackAction(w http.ResponseWriter, r *http.Request) {
 	default:
 		http.NotFound(w, r)
 	}
+}
+
+func (s *Server) adminStatsVisits(w http.ResponseWriter, r *http.Request) {
+	if !s.requireAdmin(w, r) {
+		return
+	}
+	if r.Method != http.MethodGet {
+		http.Error(w, "method", 405)
+		return
+	}
+	list, err := s.Store.ListSiteVisits(200, r.URL.Query().Get("product"))
+	if err != nil {
+		writeJSON(w, 500, map[string]string{"error": err.Error()})
+		return
+	}
+	if list == nil {
+		list = []models.SiteVisit{}
+	}
+	writeJSON(w, 200, list)
+}
+
+func (s *Server) adminStatsDownloads(w http.ResponseWriter, r *http.Request) {
+	if !s.requireAdmin(w, r) {
+		return
+	}
+	if r.Method != http.MethodGet {
+		http.Error(w, "method", 405)
+		return
+	}
+	list, err := s.Store.ListDownloadEvents(200, r.URL.Query().Get("product"))
+	if err != nil {
+		writeJSON(w, 500, map[string]string{"error": err.Error()})
+		return
+	}
+	if list == nil {
+		list = []models.DownloadEvent{}
+	}
+	writeJSON(w, 200, list)
 }
 
 func (s *Server) adminGift(w http.ResponseWriter, r *http.Request) {

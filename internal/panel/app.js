@@ -43,6 +43,7 @@ document.querySelectorAll("[data-tab]").forEach((btn) => {
     if (btn.dataset.tab === "licenses") loadLicenses();
     if (btn.dataset.tab === "releases") loadReleases();
     if (btn.dataset.tab === "feedback") loadFeedback();
+    if (btn.dataset.tab === "stats") loadStats();
     if (btn.dataset.tab === "products") loadProducts();
   };
 });
@@ -213,6 +214,53 @@ $("gift-btn").onclick = async () => {
   }
 };
 $("gift-product").onchange = () => { $("gift-sku").value = $("gift-product").value + "-pro-perm"; };
+async function loadStats() {
+  const product = ($("stats-filter-product") && $("stats-filter-product").value) || "all";
+  const q = product && product !== "all" ? ("?product=" + encodeURIComponent(product)) : "";
+  const visitsBox = $("stats-visits");
+  const downloadsBox = $("stats-downloads");
+  try {
+    const [visits, downloads] = await Promise.all([
+      api("api/stats/visits" + q),
+      api("api/stats/downloads" + q),
+    ]);
+    const visitRows = Array.isArray(visits) ? visits : [];
+    const downloadRows = Array.isArray(downloads) ? downloads : [];
+    if (visitsBox) {
+      visitsBox.innerHTML = !visitRows.length
+        ? "<p class=\"muted\">暂无浏览记录。</p>"
+        : "<table><tr><th>时间</th><th>IP</th><th>产品</th><th>路径</th><th>UA</th></tr>" +
+          visitRows.map((v) => `<tr>
+            <td>${esc(fmtLocalTime(v.created_at))}</td>
+            <td>${esc(v.ip || "—")}</td>
+            <td>${esc(v.product || "—")}</td>
+            <td>${esc(v.path || "—")}</td>
+            <td>${esc(v.user_agent || "—")}</td>
+          </tr>`).join("") + "</table>";
+    }
+    if (downloadsBox) {
+      downloadsBox.innerHTML = !downloadRows.length
+        ? "<p class=\"muted\">暂无下载记录。</p>"
+        : "<table><tr><th>时间</th><th>IP</th><th>产品</th><th>系统</th><th>版本</th><th>文件</th><th>UA</th></tr>" +
+          downloadRows.map((d) => `<tr>
+            <td>${esc(fmtLocalTime(d.created_at))}</td>
+            <td>${esc(d.ip || "—")}</td>
+            <td>${esc(d.product || "—")}</td>
+            <td>${esc(OS_LABEL[d.os] || d.os || "—")}</td>
+            <td>${esc(d.version || "—")}</td>
+            <td>${esc(d.filename || "—")}</td>
+            <td>${esc(d.user_agent || "—")}</td>
+          </tr>`).join("") + "</table>";
+    }
+  } catch (err) {
+    const msg = `<p class="error">${esc(err.message || err)}</p>`;
+    if (visitsBox) visitsBox.innerHTML = msg;
+    if (downloadsBox) downloadsBox.innerHTML = msg;
+  }
+}
+if ($("stats-filter-product")) {
+  $("stats-filter-product").addEventListener("change", () => { loadStats(); });
+}
 async function loadProducts() {
   const list = await api("api/products");
   $("products").innerHTML = list.map((p) => `

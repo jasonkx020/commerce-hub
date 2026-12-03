@@ -60,6 +60,28 @@ type FeedbackEvent struct {
 	CreatedAt  string `json:"created_at"`
 }
 
+// SiteVisit records a public page view.
+type SiteVisit struct {
+	ID        int64  `json:"id"`
+	Path      string `json:"path"`
+	Product   string `json:"product"`
+	IP        string `json:"ip"`
+	UserAgent string `json:"user_agent"`
+	CreatedAt string `json:"created_at"`
+}
+
+// DownloadEvent records a product package download.
+type DownloadEvent struct {
+	ID         int64  `json:"id"`
+	Product    string `json:"product"`
+	OS         string `json:"os"`
+	Version    string `json:"version"`
+	Filename   string `json:"filename"`
+	IP         string `json:"ip"`
+	UserAgent  string `json:"user_agent"`
+	CreatedAt  string `json:"created_at"`
+}
+
 type Order struct {
 	ID            string  `json:"id"`
 	ProductCode   string  `json:"product_code"`

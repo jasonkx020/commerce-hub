@@ -133,6 +133,26 @@ CREATE TABLE IF NOT EXISTS admins (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   password_hash TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS site_visits (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  path TEXT NOT NULL DEFAULT '',
+  product TEXT NOT NULL DEFAULT '',
+  ip TEXT NOT NULL DEFAULT '',
+  user_agent TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_site_visits_created ON site_visits(created_at DESC, id DESC);
+CREATE TABLE IF NOT EXISTS download_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  product TEXT NOT NULL DEFAULT '',
+  os TEXT NOT NULL DEFAULT '',
+  version TEXT NOT NULL DEFAULT '',
+  filename TEXT NOT NULL DEFAULT '',
+  ip TEXT NOT NULL DEFAULT '',
+  user_agent TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_download_events_created ON download_events(created_at DESC, id DESC);
 `
 	if _, err := s.DB.Exec(schema); err != nil {
 		return err
@@ -140,7 +160,44 @@ CREATE TABLE IF NOT EXISTS admins (
 	if err := s.ensureReleaseColumns(); err != nil {
 		return err
 	}
-	return s.ensureFeedbackColumns()
+	if err := s.ensureFeedbackColumns(); err != nil {
+		return err
+	}
+	return s.ensureStatsTables()
+}
+
+func (s *Store) ensureStatsTables() error {
+	if _, err := s.DB.Exec(`
+CREATE TABLE IF NOT EXISTS site_visits (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  path TEXT NOT NULL DEFAULT '',
+  product TEXT NOT NULL DEFAULT '',
+  ip TEXT NOT NULL DEFAULT '',
+  user_agent TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+)`); err != nil {
+		return err
+	}
+	if _, err := s.DB.Exec(`CREATE INDEX IF NOT EXISTS idx_site_visits_created ON site_visits(created_at DESC, id DESC)`); err != nil {
+		return err
+	}
+	if _, err := s.DB.Exec(`
+CREATE TABLE IF NOT EXISTS download_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  product TEXT NOT NULL DEFAULT '',
+  os TEXT NOT NULL DEFAULT '',
+  version TEXT NOT NULL DEFAULT '',
+  filename TEXT NOT NULL DEFAULT '',
+  ip TEXT NOT NULL DEFAULT '',
+  user_agent TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+)`); err != nil {
+		return err
+	}
+	if _, err := s.DB.Exec(`CREATE INDEX IF NOT EXISTS idx_download_events_created ON download_events(created_at DESC, id DESC)`); err != nil {
+		return err
+	}
+	return nil
 }
 
 func (s *Store) ensureFeedbackColumns() error {
@@ -813,6 +870,98 @@ FROM feedback_events WHERE feedback_id=? ORDER BY id ASC`, feedbackID)
 		if err := rows.Scan(
 			&e.ID, &e.FeedbackID, &e.Action, &e.FromStatus, &e.ToStatus, &e.Note, &e.Actor, &e.CreatedAt,
 		); err != nil {
+			return nil, err
+		}
+		out = append(out, e)
+	}
+	return out, rows.Err()
+}
+
+func (s *Store) CreateSiteVisit(v models.SiteVisit) (int64, error) {
+	if v.CreatedAt == "" {
+		v.CreatedAt = models.Now()
+	}
+	res, err := s.DB.Exec(`
+INSERT INTO site_visits(path,product,ip,user_agent,created_at)
+VALUES(?,?,?,?,?)`, v.Path, v.Product, v.IP, v.UserAgent, v.CreatedAt)
+	if err != nil {
+		return 0, err
+	}
+	return res.LastInsertId()
+}
+
+func (s *Store) ListSiteVisits(limit int, product string) ([]models.SiteVisit, error) {
+	if limit <= 0 {
+		limit = 200
+	}
+	product = strings.ToLower(strings.TrimSpace(product))
+	var (
+		rows *sql.Rows
+		err  error
+	)
+	if product == "" || product == "all" {
+		rows, err = s.DB.Query(`
+SELECT id,path,product,ip,user_agent,created_at
+FROM site_visits ORDER BY created_at DESC, id DESC LIMIT ?`, limit)
+	} else {
+		rows, err = s.DB.Query(`
+SELECT id,path,product,ip,user_agent,created_at
+FROM site_visits WHERE product=? ORDER BY created_at DESC, id DESC LIMIT ?`, product, limit)
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []models.SiteVisit
+	for rows.Next() {
+		var v models.SiteVisit
+		if err := rows.Scan(&v.ID, &v.Path, &v.Product, &v.IP, &v.UserAgent, &v.CreatedAt); err != nil {
+			return nil, err
+		}
+		out = append(out, v)
+	}
+	return out, rows.Err()
+}
+
+func (s *Store) CreateDownloadEvent(e models.DownloadEvent) (int64, error) {
+	if e.CreatedAt == "" {
+		e.CreatedAt = models.Now()
+	}
+	res, err := s.DB.Exec(`
+INSERT INTO download_events(product,os,version,filename,ip,user_agent,created_at)
+VALUES(?,?,?,?,?,?,?)`, e.Product, e.OS, e.Version, e.Filename, e.IP, e.UserAgent, e.CreatedAt)
+	if err != nil {
+		return 0, err
+	}
+	return res.LastInsertId()
+}
+
+func (s *Store) ListDownloadEvents(limit int, product string) ([]models.DownloadEvent, error) {
+	if limit <= 0 {
+		limit = 200
+	}
+	product = strings.ToLower(strings.TrimSpace(product))
+	var (
+		rows *sql.Rows
+		err  error
+	)
+	if product == "" || product == "all" {
+		rows, err = s.DB.Query(`
+SELECT id,product,os,version,filename,ip,user_agent,created_at
+FROM download_events ORDER BY created_at DESC, id DESC LIMIT ?`, limit)
+	} else {
+		rows, err = s.DB.Query(`
+SELECT id,product,os,version,filename,ip,user_agent,created_at
+FROM download_events WHERE product=? ORDER BY created_at DESC, id DESC LIMIT ?`, product, limit)
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []models.DownloadEvent
+	for rows.Next() {
+		var e models.DownloadEvent
+		if err := rows.Scan(&e.ID, &e.Product, &e.OS, &e.Version, &e.Filename, &e.IP, &e.UserAgent, &e.CreatedAt); err != nil {
 			return nil, err
 		}
 		out = append(out, e)
