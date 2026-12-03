@@ -230,12 +230,32 @@ form .hint, .buy-card .hint { margin-top: -6px; margin-bottom: 12px; font-size: 
   background: var(--bg);
   word-break: break-all;
 }
+.seo-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 18px 0 8px;
+  margin: 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.seo-links a { color: var(--muted); text-decoration: none; }
+.seo-links a:hover { color: var(--ink); }
 .site-footer { border-top: 1px solid var(--line); }
 .foot-grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 22px; padding-top: 8px; }
 .foot-label { margin: 0 0 8px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); }
 .site-footer a { display: block; color: var(--muted); text-decoration: none; padding: 4px 0; }
 .site-footer a:hover { color: var(--ink); }
 .legal-note { color: var(--muted); font-size: 0.8rem; margin: 8px 0 0; }
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+.pager .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
 body.pay { display: grid; place-items: center; padding: 32px 16px; }
 .pay-card { width: min(460px, 100%); }
 .pay-meta { display: grid; gap: 8px; margin: 8px 0 16px; }

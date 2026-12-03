@@ -101,12 +101,17 @@ func TestVisitAndDownloadStats(t *testing.T) {
 	if visits.Code != 200 {
 		t.Fatalf("visits %d %s", visits.Code, visits.Body.String())
 	}
-	var visitList []map[string]any
-	if err := json.Unmarshal(visits.Body.Bytes(), &visitList); err != nil {
+	var visitPage map[string]any
+	if err := json.Unmarshal(visits.Body.Bytes(), &visitPage); err != nil {
 		t.Fatal(err)
 	}
-	if len(visitList) < 1 || visitList[0]["ip"] != "203.0.113.10" || visitList[0]["product"] != "memo" {
-		t.Fatalf("visits %#v", visitList)
+	visitList, _ := visitPage["items"].([]any)
+	if len(visitList) < 1 {
+		t.Fatalf("visits %#v", visitPage)
+	}
+	firstVisit, _ := visitList[0].(map[string]any)
+	if firstVisit["ip"] != "203.0.113.10" || firstVisit["product"] != "memo" {
+		t.Fatalf("visits %#v", visitPage)
 	}
 
 	downloads := httptest.NewRecorder()
@@ -116,11 +121,16 @@ func TestVisitAndDownloadStats(t *testing.T) {
 	if downloads.Code != 200 {
 		t.Fatalf("downloads %d %s", downloads.Code, downloads.Body.String())
 	}
-	var dlList []map[string]any
-	if err := json.Unmarshal(downloads.Body.Bytes(), &dlList); err != nil {
+	var dlPage map[string]any
+	if err := json.Unmarshal(downloads.Body.Bytes(), &dlPage); err != nil {
 		t.Fatal(err)
 	}
-	if len(dlList) != 1 || dlList[0]["ip"] != "198.51.100.7" || dlList[0]["os"] != "windows" {
-		t.Fatalf("downloads %#v", dlList)
+	dlList, _ := dlPage["items"].([]any)
+	if len(dlList) != 1 {
+		t.Fatalf("downloads %#v", dlPage)
+	}
+	firstDL, _ := dlList[0].(map[string]any)
+	if firstDL["ip"] != "198.51.100.7" || firstDL["os"] != "windows" {
+		t.Fatalf("downloads %#v", dlPage)
 	}
 }

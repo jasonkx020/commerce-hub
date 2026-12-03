@@ -435,15 +435,22 @@ SELECT id,product_code,sku_id,licensee,email,amount_cents,status,created_at,paid
 	return &o, nil
 }
 
-func (s *Store) ListOrders(limit int) ([]models.Order, error) {
+func (s *Store) ListOrders(limit, offset int) ([]models.Order, int, error) {
 	if limit <= 0 {
-		limit = 100
+		limit = 50
+	}
+	if offset < 0 {
+		offset = 0
+	}
+	var total int
+	if err := s.DB.QueryRow(`SELECT COUNT(*) FROM orders`).Scan(&total); err != nil {
+		return nil, 0, err
 	}
 	rows, err := s.DB.Query(`
 SELECT id,product_code,sku_id,licensee,email,amount_cents,status,created_at,paid_at,fulfill_error,
- email_status,email_sent_at,email_error,email_attempts FROM orders ORDER BY created_at DESC LIMIT ?`, limit)
+ email_status,email_sent_at,email_error,email_attempts FROM orders ORDER BY created_at DESC LIMIT ? OFFSET ?`, limit, offset)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer rows.Close()
 	var out []models.Order
@@ -452,7 +459,7 @@ SELECT id,product_code,sku_id,licensee,email,amount_cents,status,created_at,paid
 		var paid, sent sql.NullString
 		if err := rows.Scan(&o.ID, &o.ProductCode, &o.SkuID, &o.Licensee, &o.Email, &o.AmountCents, &o.Status, &o.CreatedAt,
 			&paid, &o.FulfillError, &o.EmailStatus, &sent, &o.EmailError, &o.EmailAttempts); err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		if paid.Valid {
 			o.PaidAt = &paid.String
@@ -462,7 +469,7 @@ SELECT id,product_code,sku_id,licensee,email,amount_cents,status,created_at,paid
 		}
 		out = append(out, o)
 	}
-	return out, nil
+	return out, total, rows.Err()
 }
 
 func (s *Store) UpdateOrderStatus(id, status string, paidAt *string) error {
@@ -534,26 +541,33 @@ FROM licenses WHERE download_token=?`, token).
 	return &l, nil
 }
 
-func (s *Store) ListLicenses(limit int) ([]models.License, error) {
+func (s *Store) ListLicenses(limit, offset int) ([]models.License, int, error) {
 	if limit <= 0 {
-		limit = 100
+		limit = 50
+	}
+	if offset < 0 {
+		offset = 0
+	}
+	var total int
+	if err := s.DB.QueryRow(`SELECT COUNT(*) FROM licenses`).Scan(&total); err != nil {
+		return nil, 0, err
 	}
 	rows, err := s.DB.Query(`
 SELECT id,order_id,product_code,licensee,edition,expires,sig,download_token,status,created_at,json_body
-FROM licenses ORDER BY created_at DESC LIMIT ?`, limit)
+FROM licenses ORDER BY created_at DESC LIMIT ? OFFSET ?`, limit, offset)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer rows.Close()
 	var out []models.License
 	for rows.Next() {
 		var l models.License
 		if err := rows.Scan(&l.ID, &l.OrderID, &l.ProductCode, &l.Licensee, &l.Edition, &l.Expires, &l.Sig, &l.DownloadToken, &l.Status, &l.CreatedAt, &l.JSONBody); err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		out = append(out, l)
 	}
-	return out, nil
+	return out, total, rows.Err()
 }
 
 func (s *Store) RevokeLicense(id string) error {
@@ -779,26 +793,36 @@ VALUES(?,?,?,?,?,?,?)`,
 	return id, nil
 }
 
-func (s *Store) ListFeedback(limit int, product string) ([]models.Feedback, error) {
+func (s *Store) ListFeedback(limit, offset int, product string) ([]models.Feedback, int, error) {
 	if limit <= 0 {
-		limit = 200
+		limit = 50
+	}
+	if offset < 0 {
+		offset = 0
 	}
 	product = strings.ToLower(strings.TrimSpace(product))
 	var (
-		rows *sql.Rows
-		err  error
+		total int
+		rows  *sql.Rows
+		err   error
 	)
 	if product == "" || product == "all" {
+		if err := s.DB.QueryRow(`SELECT COUNT(*) FROM feedback`).Scan(&total); err != nil {
+			return nil, 0, err
+		}
 		rows, err = s.DB.Query(`
 SELECT id,product,kind,os,contact,body,app_version,status,created_at,COALESCE(updated_at,'')
-FROM feedback ORDER BY created_at DESC, id DESC LIMIT ?`, limit)
+FROM feedback ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`, limit, offset)
 	} else {
+		if err := s.DB.QueryRow(`SELECT COUNT(*) FROM feedback WHERE product=?`, product).Scan(&total); err != nil {
+			return nil, 0, err
+		}
 		rows, err = s.DB.Query(`
 SELECT id,product,kind,os,contact,body,app_version,status,created_at,COALESCE(updated_at,'')
-FROM feedback WHERE product=? ORDER BY created_at DESC, id DESC LIMIT ?`, product, limit)
+FROM feedback WHERE product=? ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`, product, limit, offset)
 	}
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer rows.Close()
 	var out []models.Feedback
@@ -807,11 +831,11 @@ FROM feedback WHERE product=? ORDER BY created_at DESC, id DESC LIMIT ?`, produc
 		if err := rows.Scan(
 			&f.ID, &f.Product, &f.Kind, &f.OS, &f.Contact, &f.Body, &f.AppVersion, &f.Status, &f.CreatedAt, &f.UpdatedAt,
 		); err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		out = append(out, f)
 	}
-	return out, rows.Err()
+	return out, total, rows.Err()
 }
 
 func (s *Store) SetFeedbackStatus(id int64, status, note, actor string) error {
@@ -890,37 +914,47 @@ VALUES(?,?,?,?,?)`, v.Path, v.Product, v.IP, v.UserAgent, v.CreatedAt)
 	return res.LastInsertId()
 }
 
-func (s *Store) ListSiteVisits(limit int, product string) ([]models.SiteVisit, error) {
+func (s *Store) ListSiteVisits(limit, offset int, product string) ([]models.SiteVisit, int, error) {
 	if limit <= 0 {
-		limit = 200
+		limit = 50
+	}
+	if offset < 0 {
+		offset = 0
 	}
 	product = strings.ToLower(strings.TrimSpace(product))
 	var (
-		rows *sql.Rows
-		err  error
+		total int
+		rows  *sql.Rows
+		err   error
 	)
 	if product == "" || product == "all" {
+		if err := s.DB.QueryRow(`SELECT COUNT(*) FROM site_visits`).Scan(&total); err != nil {
+			return nil, 0, err
+		}
 		rows, err = s.DB.Query(`
 SELECT id,path,product,ip,user_agent,created_at
-FROM site_visits ORDER BY created_at DESC, id DESC LIMIT ?`, limit)
+FROM site_visits ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`, limit, offset)
 	} else {
+		if err := s.DB.QueryRow(`SELECT COUNT(*) FROM site_visits WHERE product=?`, product).Scan(&total); err != nil {
+			return nil, 0, err
+		}
 		rows, err = s.DB.Query(`
 SELECT id,path,product,ip,user_agent,created_at
-FROM site_visits WHERE product=? ORDER BY created_at DESC, id DESC LIMIT ?`, product, limit)
+FROM site_visits WHERE product=? ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`, product, limit, offset)
 	}
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer rows.Close()
 	var out []models.SiteVisit
 	for rows.Next() {
 		var v models.SiteVisit
 		if err := rows.Scan(&v.ID, &v.Path, &v.Product, &v.IP, &v.UserAgent, &v.CreatedAt); err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		out = append(out, v)
 	}
-	return out, rows.Err()
+	return out, total, rows.Err()
 }
 
 func (s *Store) CreateDownloadEvent(e models.DownloadEvent) (int64, error) {
@@ -936,37 +970,47 @@ VALUES(?,?,?,?,?,?,?)`, e.Product, e.OS, e.Version, e.Filename, e.IP, e.UserAgen
 	return res.LastInsertId()
 }
 
-func (s *Store) ListDownloadEvents(limit int, product string) ([]models.DownloadEvent, error) {
+func (s *Store) ListDownloadEvents(limit, offset int, product string) ([]models.DownloadEvent, int, error) {
 	if limit <= 0 {
-		limit = 200
+		limit = 50
+	}
+	if offset < 0 {
+		offset = 0
 	}
 	product = strings.ToLower(strings.TrimSpace(product))
 	var (
-		rows *sql.Rows
-		err  error
+		total int
+		rows  *sql.Rows
+		err   error
 	)
 	if product == "" || product == "all" {
+		if err := s.DB.QueryRow(`SELECT COUNT(*) FROM download_events`).Scan(&total); err != nil {
+			return nil, 0, err
+		}
 		rows, err = s.DB.Query(`
 SELECT id,product,os,version,filename,ip,user_agent,created_at
-FROM download_events ORDER BY created_at DESC, id DESC LIMIT ?`, limit)
+FROM download_events ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`, limit, offset)
 	} else {
+		if err := s.DB.QueryRow(`SELECT COUNT(*) FROM download_events WHERE product=?`, product).Scan(&total); err != nil {
+			return nil, 0, err
+		}
 		rows, err = s.DB.Query(`
 SELECT id,product,os,version,filename,ip,user_agent,created_at
-FROM download_events WHERE product=? ORDER BY created_at DESC, id DESC LIMIT ?`, product, limit)
+FROM download_events WHERE product=? ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`, product, limit, offset)
 	}
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer rows.Close()
 	var out []models.DownloadEvent
 	for rows.Next() {
 		var e models.DownloadEvent
 		if err := rows.Scan(&e.ID, &e.Product, &e.OS, &e.Version, &e.Filename, &e.IP, &e.UserAgent, &e.CreatedAt); err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		out = append(out, e)
 	}
-	return out, rows.Err()
+	return out, total, rows.Err()
 }
 
 func ExpiresFromDuration(days int) string {

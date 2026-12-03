@@ -215,14 +215,19 @@ func TestMultiOSReleaseAndFeedback(t *testing.T) {
 	if inbox.Code != 200 {
 		t.Fatalf("inbox %d", inbox.Code)
 	}
-	var feedback []map[string]any
-	if err := json.Unmarshal(inbox.Body.Bytes(), &feedback); err != nil {
+	var feedbackPage map[string]any
+	if err := json.Unmarshal(inbox.Body.Bytes(), &feedbackPage); err != nil {
 		t.Fatal(err)
 	}
-	if len(feedback) != 1 || feedback[0]["status"] != "new" || feedback[0]["kind"] != "bug" || feedback[0]["app_version"] != "1.2.3" {
-		t.Fatalf("feedback %#v", feedback)
+	feedback, _ := feedbackPage["items"].([]any)
+	if len(feedback) != 1 {
+		t.Fatalf("feedback %#v", feedbackPage)
 	}
-	id := int64(feedback[0]["id"].(float64))
+	firstFB, _ := feedback[0].(map[string]any)
+	if firstFB["status"] != "new" || firstFB["kind"] != "bug" || firstFB["app_version"] != "1.2.3" {
+		t.Fatalf("feedback %#v", feedbackPage)
+	}
+	id := int64(firstFB["id"].(float64))
 
 	inboxAll := httptest.NewRecorder()
 	req = httptest.NewRequest(http.MethodGet, panelPath+"/api/feedback", nil)
@@ -231,15 +236,17 @@ func TestMultiOSReleaseAndFeedback(t *testing.T) {
 	if inboxAll.Code != 200 {
 		t.Fatalf("inbox all %d", inboxAll.Code)
 	}
-	var all []map[string]any
-	if err := json.Unmarshal(inboxAll.Body.Bytes(), &all); err != nil {
+	var allPage map[string]any
+	if err := json.Unmarshal(inboxAll.Body.Bytes(), &allPage); err != nil {
 		t.Fatal(err)
 	}
+	all, _ := allPage["items"].([]any)
 	if len(all) != 2 {
-		t.Fatalf("want 2 feedback got %#v", all)
+		t.Fatalf("want 2 feedback got %#v", allPage)
 	}
 	var lumenFound bool
-	for _, row := range all {
+	for _, rowAny := range all {
+		row, _ := rowAny.(map[string]any)
 		if row["product"] == "lumen" {
 			lumenFound = true
 			if row["kind"] != "other" {

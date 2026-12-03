@@ -1,0 +1,8 @@
+# 由服务端可按请求 Host 重写 Sitemap 绝对地址；此文件为后备静态内容。
+User-agent: *
+Allow: /
+
+Disallow: /api/
+Disallow: /pay/
+
+Sitemap: /sitemap.xml

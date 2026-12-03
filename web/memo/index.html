@@ -5,9 +5,57 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0f766e" />
   <meta name="description" content="密笺（cripta）：本机加密的任务与备忘软件。全部功能免费，含局域网发现与同步。" />
-  <title>密笺（cripta）</title>
+  <meta property="og:title" content="密笺（cripta）— 本机加密备忘 | 产品中心" />
+  <meta property="og:description" content="密笺（cripta）：本机加密的任务与备忘软件。全部功能免费，含局域网发现与同步。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="密笺（cripta）— 本机加密备忘 | 产品中心" />
+  <meta name="twitter:description" content="密笺（cripta）：本机加密的任务与备忘软件。全部功能免费，含局域网发现与同步。" />
+  <title>密笺（cripta）— 本机加密备忘 | 产品中心</title>
   <link rel="icon" href="/shared/favicon.svg" />
   <link rel="stylesheet" href="/shared/site.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "密笺（cripta）",
+        "applicationCategory": "ProductivityApplication",
+        "operatingSystem": "Windows, macOS, Linux",
+        "url": "__PUBLIC_BASE__/memo",
+        "description": "本机加密的任务与备忘软件。全部功能免费，含局域网发现与同步。",
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CNY"}
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "是否需要购买或导入许可？",
+            "acceptedAnswer": {"@type": "Answer", "text": "不需要。当前版本全部功能免费，直接下载安装即可。"}
+          },
+          {
+            "@type": "Question",
+            "name": "忘记密码如何处理？",
+            "acceptedAnswer": {"@type": "Answer", "text": "发行方无法恢复。密码与 .memokey 均丢失时，相关数据无法打开。"}
+          },
+          {
+            "@type": "Question",
+            "name": "同步是否包含私密记录？",
+            "acceptedAnswer": {"@type": "Answer", "text": "私密条目不参与局域网共享。同步的是加密后的可共享内容，对端需持有相同集群盐。"}
+          },
+          {
+            "@type": "Question",
+            "name": "支持哪些操作系统？",
+            "acceptedAnswer": {"@type": "Answer", "text": "请以下载页当前发布的安装包为准，并按对应系统说明安装。"}
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body data-product="memo">
   <header id="site-header"></header>
@@ -42,16 +90,6 @@
       </div>
     </section>
 
-    <section class="section">
-      <p class="kicker">使用流程</p>
-      <h2>从安装到启用同步</h2>
-      <ol class="steps">
-        <li><strong>下载安装包</strong><span>核对 SHA256 后安装或运行。</span></li>
-        <li><strong>设置主密码</strong><span>立即备份密码与 .memokey。</span></li>
-        <li><strong>按需开启同步</strong><span>多台设备使用相同集群盐即可。</span></li>
-      </ol>
-    </section>
-
     <section class="section" id="faq">
       <p class="kicker">常见问题</p>
       <h2>使用前须知</h2>
@@ -83,6 +121,16 @@
         <a class="btn secondary" href="/memo/terms">阅读使用协议</a>
       </div>
     </section>
+
+    <nav class="seo-links" aria-label="相关链接">
+      <a href="/">产品中心</a>
+      <a href="/memo/download">下载</a>
+      <a href="/memo/support">支持</a>
+      <a href="/memo/privacy">隐私</a>
+      <a href="/memo/terms">使用协议</a>
+      <a href="/lumen">墨见</a>
+      <a href="/ime">YC 输入法</a>
+    </nav>
   </main>
   <footer id="site-footer"></footer>
   <script src="/shared/site.js"></script>

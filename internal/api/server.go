@@ -81,6 +81,11 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/pay/", s.payPage)
 	s.mountPanel(mux)
 
+	mux.HandleFunc("/robots.txt", s.robotsTxt)
+	mux.HandleFunc("/sitemap.xml", s.sitemapXML)
+	mux.HandleFunc("/llms.txt", s.llmsTxt)
+	mux.HandleFunc("/.well-known/llms.txt", s.llmsTxt)
+
 	mux.HandleFunc("/privacy", s.serveWebFile("privacy.html"))
 	mux.HandleFunc("/terms", s.serveWebFile("terms.html"))
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
@@ -114,6 +119,17 @@ func (s *Server) serveWebFile(name string) http.HandlerFunc {
 func (s *Server) serveWeb(w http.ResponseWriter, r *http.Request, name string) {
 	if r.Method == http.MethodGet {
 		s.recordVisit(r, r.URL.Path, productFromWebName(name))
+	}
+	if strings.HasSuffix(strings.ToLower(name), ".html") {
+		data, err := fs.ReadFile(s.Web, name)
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		out := injectSEOHead(data, s.requestBase(r), r.URL.Path, isNoindexHTML(name))
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write(out)
+		return
 	}
 	http.ServeFileFS(w, r, s.Web, name)
 }
@@ -409,6 +425,7 @@ func (s *Server) payPage(w http.ResponseWriter, r *http.Request) {
 	page := `<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>收银台</title>
 <link rel="stylesheet" href="/shared/site.css"></head>
 <body class="pay" data-product="` + html.EscapeString(o.ProductCode) + `">
@@ -837,12 +854,13 @@ func (s *Server) adminOrders(w http.ResponseWriter, r *http.Request) {
 	if !s.requireAdmin(w, r) {
 		return
 	}
-	list, err := s.Store.ListOrders(200)
+	p := parsePage(r)
+	list, total, err := s.Store.ListOrders(p.PageSize, p.Offset)
 	if err != nil {
 		writeJSON(w, 500, map[string]string{"error": err.Error()})
 		return
 	}
-	writeJSON(w, 200, list)
+	writePage(w, p, total, list)
 }
 
 func (s *Server) adminOrderAction(w http.ResponseWriter, r *http.Request) {
@@ -879,12 +897,13 @@ func (s *Server) adminLicenses(w http.ResponseWriter, r *http.Request) {
 	if !s.requireAdmin(w, r) {
 		return
 	}
-	list, err := s.Store.ListLicenses(200)
+	p := parsePage(r)
+	list, total, err := s.Store.ListLicenses(p.PageSize, p.Offset)
 	if err != nil {
 		writeJSON(w, 500, map[string]string{"error": err.Error()})
 		return
 	}
-	writeJSON(w, 200, list)
+	writePage(w, p, total, list)
 }
 
 func (s *Server) adminLicenseAction(w http.ResponseWriter, r *http.Request) {
@@ -1102,8 +1121,8 @@ func (s *Server) adminFeedback(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "method", 405)
 		return
 	}
-	product := r.URL.Query().Get("product")
-	list, err := s.Store.ListFeedback(200, product)
+	p := parsePage(r)
+	list, total, err := s.Store.ListFeedback(p.PageSize, p.Offset, r.URL.Query().Get("product"))
 	if err != nil {
 		writeJSON(w, 500, map[string]string{"error": err.Error()})
 		return
@@ -1111,7 +1130,7 @@ func (s *Server) adminFeedback(w http.ResponseWriter, r *http.Request) {
 	if list == nil {
 		list = []models.Feedback{}
 	}
-	writeJSON(w, 200, list)
+	writePage(w, p, total, list)
 }
 
 func (s *Server) adminFeedbackAction(w http.ResponseWriter, r *http.Request) {
@@ -1180,7 +1199,8 @@ func (s *Server) adminStatsVisits(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "method", 405)
 		return
 	}
-	list, err := s.Store.ListSiteVisits(200, r.URL.Query().Get("product"))
+	p := parsePage(r)
+	list, total, err := s.Store.ListSiteVisits(p.PageSize, p.Offset, r.URL.Query().Get("product"))
 	if err != nil {
 		writeJSON(w, 500, map[string]string{"error": err.Error()})
 		return
@@ -1188,7 +1208,7 @@ func (s *Server) adminStatsVisits(w http.ResponseWriter, r *http.Request) {
 	if list == nil {
 		list = []models.SiteVisit{}
 	}
-	writeJSON(w, 200, list)
+	writePage(w, p, total, list)
 }
 
 func (s *Server) adminStatsDownloads(w http.ResponseWriter, r *http.Request) {
@@ -1199,7 +1219,8 @@ func (s *Server) adminStatsDownloads(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "method", 405)
 		return
 	}
-	list, err := s.Store.ListDownloadEvents(200, r.URL.Query().Get("product"))
+	p := parsePage(r)
+	list, total, err := s.Store.ListDownloadEvents(p.PageSize, p.Offset, r.URL.Query().Get("product"))
 	if err != nil {
 		writeJSON(w, 500, map[string]string{"error": err.Error()})
 		return
@@ -1207,7 +1228,7 @@ func (s *Server) adminStatsDownloads(w http.ResponseWriter, r *http.Request) {
 	if list == nil {
 		list = []models.DownloadEvent{}
 	}
-	writeJSON(w, 200, list)
+	writePage(w, p, total, list)
 }
 
 func (s *Server) adminGift(w http.ResponseWriter, r *http.Request) {

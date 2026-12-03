@@ -5,9 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#1a1814" />
   <meta name="description" content="产品中心：密笺（cripta）、墨见（Mojian）、YC 输入法。本机优先，全部功能免费下载使用。" />
-  <title>产品中心</title>
+  <meta property="og:title" content="产品中心 — 密笺 · 墨见 · YC 输入法" />
+  <meta property="og:description" content="产品中心：密笺（cripta）、墨见（Mojian）、YC 输入法。本机优先，全部功能免费下载使用。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="产品中心 — 密笺 · 墨见 · YC 输入法" />
+  <meta name="twitter:description" content="产品中心：密笺（cripta）、墨见（Mojian）、YC 输入法。本机优先，全部功能免费下载使用。" />
+  <title>产品中心 — 密笺 · 墨见 · YC 输入法</title>
   <link rel="icon" href="/shared/favicon.svg" />
   <link rel="stylesheet" href="/shared/site.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "产品中心",
+        "url": "__PUBLIC_BASE__/",
+        "description": "密笺（cripta）、墨见（Mojian）、YC 输入法。本机优先，全部功能免费下载使用。",
+        "inLanguage": "zh-CN"
+      },
+      {
+        "@type": "ItemList",
+        "name": "产品列表",
+        "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "密笺（cripta）", "url": "__PUBLIC_BASE__/memo"},
+          {"@type": "ListItem", "position": 2, "name": "墨见（Mojian）", "url": "__PUBLIC_BASE__/lumen"},
+          {"@type": "ListItem", "position": 3, "name": "YC 输入法", "url": "__PUBLIC_BASE__/ime"}
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body data-product="hub">
   <header id="site-header"></header>
@@ -82,6 +112,18 @@
         <a class="btn secondary" href="/privacy">网站隐私说明</a>
       </div>
     </section>
+
+    <nav class="seo-links" aria-label="站点链接">
+      <a href="/memo">密笺</a>
+      <a href="/memo/download">密笺下载</a>
+      <a href="/lumen">墨见</a>
+      <a href="/lumen/download">墨见下载</a>
+      <a href="/ime">YC 输入法</a>
+      <a href="/ime/download">输入法下载</a>
+      <a href="/privacy">隐私说明</a>
+      <a href="/terms">使用协议</a>
+      <a href="/llms.txt">llms.txt</a>
+    </nav>
   </main>
   <footer id="site-footer"></footer>
   <script src="/shared/site.js"></script>

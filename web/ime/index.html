@@ -5,9 +5,52 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#6d28d9" />
   <meta name="description" content="YC 输入法：跨平台输入法产品。全部功能免费，本版交付以下载页安装包为准。" />
-  <title>YC 输入法</title>
+  <meta property="og:title" content="YC 输入法 — 跨平台输入 | 产品中心" />
+  <meta property="og:description" content="YC 输入法：跨平台输入法产品。全部功能免费，本版交付以下载页安装包为准。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="YC 输入法 — 跨平台输入 | 产品中心" />
+  <meta name="twitter:description" content="YC 输入法：跨平台输入法产品。全部功能免费，本版交付以下载页安装包为准。" />
+  <title>YC 输入法 — 跨平台输入 | 产品中心</title>
   <link rel="icon" href="/shared/favicon.svg" />
   <link rel="stylesheet" href="/shared/site.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "YC 输入法",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows, macOS, Linux, Android, iOS, HarmonyOS",
+        "url": "__PUBLIC_BASE__/ime",
+        "description": "跨平台输入法产品。全部功能免费，本版交付以下载页安装包为准。",
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CNY"}
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "是否所有平台均可下载？",
+            "acceptedAnswer": {"@type": "Answer", "text": "以下载页当前提供的安装包为准。未列出的平台表示本站暂未提供对应安装包。"}
+          },
+          {
+            "@type": "Question",
+            "name": "是否需要购买许可？",
+            "acceptedAnswer": {"@type": "Answer", "text": "不需要。当前版本免费，安装后即可使用包内已交付功能。"}
+          },
+          {
+            "@type": "Question",
+            "name": "输入内容是否用于训练？",
+            "acceptedAnswer": {"@type": "Answer", "text": "本版不会将输入内容用于训练。若日后提供可选云端能力，将先征得同意，并在隐私说明中更新，默认关闭。"}
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body data-product="ime">
   <header id="site-header"></header>
@@ -69,6 +112,16 @@
         <a class="btn secondary" href="/ime/privacy">阅读隐私说明</a>
       </div>
     </section>
+
+    <nav class="seo-links" aria-label="相关链接">
+      <a href="/">产品中心</a>
+      <a href="/ime/download">下载</a>
+      <a href="/ime/support">支持</a>
+      <a href="/ime/privacy">隐私</a>
+      <a href="/ime/terms">使用协议</a>
+      <a href="/memo">密笺</a>
+      <a href="/lumen">墨见</a>
+    </nav>
   </main>
   <footer id="site-footer"></footer>
   <script src="/shared/site.js"></script>
